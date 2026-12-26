@@ -81,14 +81,14 @@
           <h1 class="font-display text-lg sm:text-xl font-semibold tracking-tight text-ivory leading-none">
             Awards Tracker <span class="text-gold">2026–2027</span>
           </h1>
-          <div class="flex items-center gap-2 mt-0.5 text-[11px] text-ivory/55">
+          <button type="button" onclick="manualSync()" title="Click to sync now" class="flex items-center gap-2 mt-0.5 text-[11px] text-ivory/55 hover:text-ivory/85 transition text-left">
             <span id="room-badge" class="inline-flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" id="sync-dot"></span>
               Room: <strong id="header-room-code" class="text-ivory/80 font-mono">LOCAL</strong>
             </span>
-            <span class="hidden sm:inline">•</span>
-            <span class="hidden sm:inline" id="header-sync-status">Saved locally</span>
-          </div>
+            <span>•</span>
+            <span id="header-sync-status">Saved locally</span>
+          </button>
         </div>
       </div>
 
@@ -449,13 +449,13 @@
             <button onclick="createNewRoomCode()" class="text-[11px] text-gold hover:underline">Generate New Room</button>
           </div>
           <div class="flex gap-2">
-            <input id="input-room-code" type="text" placeholder="Enter room code" class="flex-1 px-3 py-2 rounded-lg bg-surface border border-ivory/15 text-xs font-mono text-ivory uppercase focus:outline-none focus:border-gold" />
+            <input id="input-room-code" type="text" maxlength="64" placeholder="Enter room code" class="flex-1 px-3 py-2 rounded-lg bg-surface border border-ivory/15 text-xs font-mono text-ivory uppercase focus:outline-none focus:border-gold" />
             <button onclick="joinRoomFromInput()" class="px-3.5 py-2 rounded-lg bg-surfaceHover hover:bg-ivory/15 text-xs font-semibold text-ivory border border-ivory/15">Join</button>
           </div>
           <button onclick="copyShareLink()" class="w-full mt-1 py-2 rounded-lg bg-gold hover:bg-gold/90 text-obsidian text-xs font-semibold transition">Copy Shareable Room Link</button>
         </div>
         <p class="text-[11px] text-ivory/45 leading-relaxed">
-          Note: When Firebase is configured in your hosting environment, rooms sync live in real time across devices. Standalone browser usage automatically saves all progress to your device.
+          Rooms sync automatically across devices through <code class="text-gold">/api/room</code> (Upstash Redis on Vercel), with changes merging safely and refreshing every 15 seconds while the tab is open. Everything is also cached locally as an offline backup.
         </p>
       </div>
 
@@ -475,13 +475,13 @@
 
       <!-- Vercel Tab -->
       <div id="share-panel-vercel" class="hidden space-y-3 text-xs text-ivory/80">
-        <p class="text-ivory/60">Deploy this tracker to your own live, shareable <strong class="text-ivory">.vercel.app</strong> link in 60 seconds:</p>
+        <p class="text-ivory/60">Host this tracker with automatic cross-device syncing on your own <strong class="text-ivory">.vercel.app</strong> link:</p>
         <ol class="space-y-2.5 list-decimal list-inside bg-obsidian p-4 rounded-xl border border-ivory/10">
-          <li>Download this file (or save the code) and rename it to <code class="text-gold bg-surface px-1.5 py-0.5 rounded">index.html</code>.</li>
-          <li>Create a free repository on <strong>GitHub</strong> and upload <code class="text-gold bg-surface px-1.5 py-0.5 rounded">index.html</code>.</li>
-          <li>Go to <strong>vercel.com</strong>, click <strong>Add New Project</strong>, select your repo, and click <strong>Deploy</strong>.</li>
+          <li>Keep this file as <code class="text-gold bg-surface px-1.5 py-0.5 rounded">index.html</code> alongside <code class="text-gold bg-surface px-1.5 py-0.5 rounded">api/room.js</code> in your GitHub repo.</li>
+          <li>Connect <strong>Upstash for Redis</strong> under your Vercel project's <strong>Storage</strong> tab so <code class="text-gold bg-surface px-1 py-0.5 rounded">KV_REST_API_URL</code> and <code class="text-gold bg-surface px-1 py-0.5 rounded">KV_REST_API_TOKEN</code> are set.</li>
+          <li>Generate a room code in <strong>Share Room</strong> and send the full <code class="text-gold">?room=YOURCODE</code> URL to your friend.</li>
         </ol>
-        <p class="text-[11px] text-ivory/50">Once deployed, share your URL with <code class="text-gold">?room=YOURCODE</code> so friends land directly on your shared list!</p>
+        <p class="text-[11px] text-ivory/50">Tip: Open <code class="text-gold">/api/room?id=test-room</code> on your live URL to verify Redis is connected (it should show <code class="text-gold">{"data":null}</code>).</p>
       </div>
     </div>
   </div>
@@ -622,55 +622,483 @@
       { id: 't125', title: 'The Four Seasons', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Comedy', shows: ['emmys', 'cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 & CCA 2027: Supp. Acting (Colman Domingo, Kerri Kenney-Silver).' },
     ];
 
-    // --- STATE ---
+    // --- CONSTANTS & HELPERS ---
     const STORAGE_KEY = 'awards_tracker_2026_2027_v1';
+    const POLL_INTERVAL_MS = 15000;
+    const PUSH_DEBOUNCE_MS = 250;
+
+    function sanitizeRoomCode(val) {
+      return String(val || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 64);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function nextTimestamp(prevTs = 0) {
+      return Math.max(Date.now(), (Number(prevTs) || 0) + 1);
+    }
+
+    function formatTimeNow() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function generateCode(len = 8) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint8Array(len);
+        window.crypto.getRandomValues(arr);
+        return Array.from(arr, n => chars[n % chars.length]).join('');
+      }
+      return Math.random().toString(36).substring(2, 2 + len).toUpperCase();
+    }
+
+    function hasEntryActivity(e) {
+      return !!(e && (e.watched || (Number(e.rating) || 0) > 0 || (e.note || '').trim() || e.fav));
+    }
+
+    function hasAnyData(data) {
+      if (!data) return false;
+      const hasProgress = ['me', 'friend'].some(u =>
+        Object.values(data.progress?.[u] || {}).some(hasEntryActivity)
+      );
+      const hasCustom = Array.isArray(data.customTitles) && data.customTitles.length > 0;
+      const hasCustomNames = data.names && (data.names.me !== 'Me' || data.names.friend !== 'Friend');
+      return hasProgress || hasCustom || hasCustomNames;
+    }
+
+    function compactProgress(progress) {
+      const clean = { me: {}, friend: {} };
+      ['me', 'friend'].forEach(u => {
+        const src = progress?.[u] || {};
+        Object.keys(src).forEach(id => {
+          const e = src[id];
+          if (!e || typeof e !== 'object') return;
+          const normalized = {
+            watched: !!e.watched,
+            rating: Number(e.rating) || 0,
+            note: typeof e.note === 'string' ? e.note : '',
+            fav: !!e.fav,
+            updatedAt: Number(e.updatedAt) || 0
+          };
+          if (hasEntryActivity(normalized) || normalized.updatedAt > 0) {
+            clean[u][id] = normalized;
+          }
+        });
+      });
+      return clean;
+    }
+
+    function mergeEntry(localE, remoteE) {
+      if (!localE) return { ...remoteE };
+      if (!remoteE) return { ...localE };
+      const lt = Number(localE.updatedAt) || 0;
+      const rt = Number(remoteE.updatedAt) || 0;
+      if (lt !== rt) {
+        return lt > rt ? { ...localE } : { ...remoteE };
+      }
+      if (hasEntryActivity(localE) && !hasEntryActivity(remoteE)) return { ...localE };
+      return { ...remoteE };
+    }
+
+    function mergeSnapshots(localSnap, remoteSnap) {
+      const lp = compactProgress(localSnap.progress);
+      const rp = compactProgress(remoteSnap.progress);
+      const progress = { me: {}, friend: {} };
+
+      ['me', 'friend'].forEach(u => {
+        const ids = new Set([...Object.keys(lp[u]), ...Object.keys(rp[u])]);
+        ids.forEach(id => {
+          progress[u][id] = mergeEntry(lp[u][id], rp[u][id]);
+        });
+      });
+
+      const lnTs = Number(localSnap.namesUpdatedAt) || 0;
+      const rnTs = Number(remoteSnap.namesUpdatedAt) || 0;
+      let names;
+      let namesUpdatedAt;
+      if (lnTs !== rnTs) {
+        names = lnTs > rnTs ? { ...localSnap.names } : { ...remoteSnap.names };
+        namesUpdatedAt = Math.max(lnTs, rnTs);
+      } else {
+        const lCustom = localSnap.names && (localSnap.names.me !== 'Me' || localSnap.names.friend !== 'Friend');
+        const rCustom = remoteSnap.names && (remoteSnap.names.me !== 'Me' || remoteSnap.names.friend !== 'Friend');
+        names = (lCustom && !rCustom) ? { ...localSnap.names } : { ...(remoteSnap.names || localSnap.names || { me: 'Me', friend: 'Friend' }) };
+        namesUpdatedAt = lnTs;
+      }
+
+      const customMap = new Map();
+      const baseIds = new Set(INITIAL_CATALOG.map(t => t.id));
+      [...(remoteSnap.customTitles || []), ...(localSnap.customTitles || [])].forEach(item => {
+        if (!item || !item.id || baseIds.has(item.id)) return;
+        const cleanItem = { ...item, isCustom: true, updatedAt: Number(item.updatedAt) || 0 };
+        const existing = customMap.get(cleanItem.id);
+        if (!existing || cleanItem.updatedAt >= existing.updatedAt) {
+          customMap.set(cleanItem.id, cleanItem);
+        }
+      });
+      const customTitles = Array.from(customMap.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      return {
+        progress,
+        names: {
+          me: (names?.me || 'Me').trim() || 'Me',
+          friend: (names?.friend || 'Friend').trim() || 'Friend'
+        },
+        namesUpdatedAt,
+        customTitles
+      };
+    }
+
+    function snapshotFingerprint(snap) {
+      const sortObj = (obj) => {
+        const out = {};
+        Object.keys(obj || {}).sort().forEach(k => {
+          const e = obj[k];
+          out[k] = {
+            watched: !!e.watched,
+            rating: Number(e.rating) || 0,
+            note: typeof e.note === 'string' ? e.note : '',
+            fav: !!e.fav,
+            updatedAt: Number(e.updatedAt) || 0
+          };
+        });
+        return out;
+      };
+      return JSON.stringify({
+        me: sortObj(snap.progress?.me),
+        friend: sortObj(snap.progress?.friend),
+        names: {
+          me: (snap.names?.me || 'Me').trim() || 'Me',
+          friend: (snap.names?.friend || 'Friend').trim() || 'Friend'
+        },
+        namesUpdatedAt: Number(snap.namesUpdatedAt) || 0,
+        customTitles: [...(snap.customTitles || [])]
+          .filter(t => t && t.id)
+          .sort((a, b) => String(a.id).localeCompare(String(b.id)))
+      });
+    }
+
+    // --- STATE ---
     const urlParams = new URLSearchParams(window.location.search);
-    let roomCode = (urlParams.get('room') || localStorage.getItem('awards_room_code') || '').toUpperCase().trim();
+    const urlRoom = sanitizeRoomCode(urlParams.get('room'));
+    let roomCode = urlRoom || sanitizeRoomCode(localStorage.getItem('awards_room_code'));
+    if (urlRoom) {
+      localStorage.setItem('awards_room_code', urlRoom);
+    }
 
     let state = {
       catalog: [...INITIAL_CATALOG],
-      progress: {
-        me: {},     // { [id]: { watched: bool, rating: 0-5, note: '', fav: bool } }
-        friend: {}, // { [id]: { watched: bool, rating: 0-5, note: '', fav: bool } }
-      },
+      progress: { me: {}, friend: {} },
       names: { me: 'Me', friend: 'Friend' },
+      namesUpdatedAt: 0,
       dashboardUser: 'me',
       viewMode: 'grid',
       filters: { show: 'all', type: 'all', status: 'all', platform: 'all', search: '', sort: 'prominence' }
     };
 
     let activeNoteId = null;
+    let modalRating = 0;
 
-    // Load from localStorage
+    // Sync state
+    let roomEpoch = 0;
+    let pollTimer = null;
+    let pushTimer = null;
+    let inFlightPush = false;
+    let pushQueued = false;
+    let hasUnsavedChanges = false;
+
+    function resetStateToEmpty() {
+      state.catalog = [...INITIAL_CATALOG];
+      state.progress = { me: {}, friend: {} };
+      state.names = { me: 'Me', friend: 'Friend' };
+      state.namesUpdatedAt = 0;
+    }
+
+    function buildSnapshot() {
+      return {
+        progress: compactProgress(state.progress),
+        names: {
+          me: (state.names?.me || 'Me').trim() || 'Me',
+          friend: (state.names?.friend || 'Friend').trim() || 'Friend'
+        },
+        namesUpdatedAt: Number(state.namesUpdatedAt) || 0,
+        customTitles: state.catalog.filter(t => t.isCustom)
+      };
+    }
+
+    function applySnapshot(snap) {
+      state.progress = compactProgress(snap.progress);
+      state.names = {
+        me: (snap.names?.me || 'Me').trim() || 'Me',
+        friend: (snap.names?.friend || 'Friend').trim() || 'Friend'
+      };
+      state.namesUpdatedAt = Number(snap.namesUpdatedAt) || 0;
+      const baseIds = new Set(INITIAL_CATALOG.map(t => t.id));
+      const custom = (Array.isArray(snap.customTitles) ? snap.customTitles : [])
+        .filter(t => t && t.id && !baseIds.has(t.id))
+        .map(t => ({ ...t, isCustom: true }));
+      state.catalog = [...custom, ...INITIAL_CATALOG];
+    }
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('header-sync-status');
+      if (!dot || !label) return;
+      label.textContent = text;
+      const dotClasses = {
+        local: 'w-1.5 h-1.5 rounded-full bg-emerald-400',
+        syncing: 'w-1.5 h-1.5 rounded-full bg-gold animate-pulse',
+        synced: 'w-1.5 h-1.5 rounded-full bg-emerald-400',
+        error: 'w-1.5 h-1.5 rounded-full bg-crimson'
+      };
+      dot.className = dotClasses[mode] || dotClasses.local;
+    }
+
+    // Load / save localStorage
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY + (roomCode ? `_${roomCode}` : ''));
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed.progress) state.progress = parsed.progress;
-          if (parsed.names) state.names = parsed.names;
-          if (parsed.customTitles && Array.isArray(parsed.customTitles)) {
-            state.catalog = [...INITIAL_CATALOG, ...parsed.customTitles];
-          }
+          applySnapshot(parsed);
+          return true;
         }
-      } catch (e) { console.warn('Local load error:', e); }
+      } catch (e) {
+        console.warn('Local load error:', e);
+      }
+      return false;
     }
 
     function saveLocalState() {
       try {
-        const customTitles = state.catalog.filter(t => t.isCustom);
-        localStorage.setItem(STORAGE_KEY + (roomCode ? `_${roomCode}` : ''), JSON.stringify({
-          progress: state.progress,
-          names: state.names,
-          customTitles
-        }));
-      } catch (e) { console.warn('Local save error:', e); }
+        localStorage.setItem(
+          STORAGE_KEY + (roomCode ? `_${roomCode}` : ''),
+          JSON.stringify(buildSnapshot())
+        );
+      } catch (e) {
+        console.warn('Local save error:', e);
+      }
     }
 
+    // Read-only lookup (never pollutes state.progress with blank entries)
     function getEntry(user, id) {
-      if (!state.progress[user][id]) state.progress[user][id] = { watched: false, rating: 0, note: '', fav: false };
+      return state.progress[user]?.[id] || { watched: false, rating: 0, note: '', fav: false, updatedAt: 0 };
+    }
+
+    // Write helper for mutations
+    function ensureEntry(user, id) {
+      if (!state.progress[user]) state.progress[user] = {};
+      if (!state.progress[user][id]) {
+        state.progress[user][id] = { watched: false, rating: 0, note: '', fav: false, updatedAt: 0 };
+      }
       return state.progress[user][id];
     }
+
+    // --- CLOUD SYNC (/api/room) ---
+    function cancelScheduledPush() {
+      if (pushTimer) {
+        clearTimeout(pushTimer);
+        pushTimer = null;
+      }
+    }
+
+    function schedulePush(delay = PUSH_DEBOUNCE_MS) {
+      if (!roomCode) return;
+      hasUnsavedChanges = true;
+      cancelScheduledPush();
+      pushTimer = setTimeout(() => {
+        pushTimer = null;
+        pushRoomNow();
+      }, delay);
+    }
+
+    async function pullRoom(targetRoom, opts = {}) {
+      if (!targetRoom) return { ok: false, stale: true, data: null };
+      const reqEpoch = roomEpoch;
+      if (opts.showSyncing) setSyncStatus('syncing', 'Syncing…');
+
+      try {
+        const res = await fetch(`/api/room?id=${encodeURIComponent(targetRoom)}`, {
+          method: 'GET',
+          cache: 'no-store'
+        });
+        if (reqEpoch !== roomEpoch) return { ok: false, stale: true, data: null };
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const json = await res.json();
+        if (reqEpoch !== roomEpoch) return { ok: false, stale: true, data: null };
+
+        const remoteData = json && json.data ? json.data : null;
+
+        if (remoteData) {
+          const localSnap = buildSnapshot();
+          const merged = mergeSnapshots(localSnap, remoteData);
+          const localChanged = snapshotFingerprint(merged) !== snapshotFingerprint(localSnap);
+          const remoteNeedsUpdate = snapshotFingerprint(merged) !== snapshotFingerprint(remoteData);
+
+          if (localChanged) {
+            applySnapshot(merged);
+            saveLocalState();
+            renderCatalog();
+            if (opts.toastOnUpdate) showToast('Updated with latest room progress!', 'teal');
+          }
+
+          if (remoteNeedsUpdate && !inFlightPush) {
+            schedulePush(100);
+          } else if (!hasUnsavedChanges) {
+            setSyncStatus('synced', `Synced • ${formatTimeNow()}`);
+          }
+        } else {
+          const localSnap = buildSnapshot();
+          if (hasAnyData(localSnap) && !inFlightPush) {
+            hasUnsavedChanges = true;
+            await pushRoomNow();
+          } else {
+            setSyncStatus('synced', `Synced • ${formatTimeNow()}`);
+          }
+        }
+        return { ok: true, stale: false, data: remoteData };
+      } catch (err) {
+        if (reqEpoch !== roomEpoch) return { ok: false, stale: true, data: null };
+        console.warn('Room sync GET failed:', err);
+        setSyncStatus('error', 'Offline • saved locally');
+        return { ok: false, stale: false, data: null, error: err };
+      }
+    }
+
+    async function pushRoomNow() {
+      if (!roomCode) return;
+      if (inFlightPush) {
+        pushQueued = true;
+        return;
+      }
+
+      inFlightPush = true;
+      pushQueued = false;
+      const reqRoom = roomCode;
+      const reqEpoch = roomEpoch;
+      setSyncStatus('syncing', 'Syncing…');
+
+      let loops = 0;
+      try {
+        while (loops < 4) {
+          loops += 1;
+          pushQueued = false;
+
+          // 1) GET latest remote snapshot so simultaneous edits on two devices merge cleanly
+          const getRes = await fetch(`/api/room?id=${encodeURIComponent(reqRoom)}`, {
+            method: 'GET',
+            cache: 'no-store'
+          });
+          if (reqEpoch !== roomEpoch) return;
+          if (!getRes.ok) throw new Error(`GET HTTP ${getRes.status}`);
+
+          const getJson = await getRes.json();
+          if (reqEpoch !== roomEpoch) return;
+
+          const remoteData = getJson && getJson.data ? getJson.data : null;
+          const latestLocal = buildSnapshot();
+          const merged = remoteData ? mergeSnapshots(latestLocal, remoteData) : latestLocal;
+
+          if (snapshotFingerprint(merged) !== snapshotFingerprint(latestLocal)) {
+            applySnapshot(merged);
+            saveLocalState();
+            renderCatalog();
+          }
+
+          // 2) POST merged state to Redis
+          const postRes = await fetch(`/api/room?id=${encodeURIComponent(reqRoom)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...merged,
+              updatedAt: Date.now()
+            })
+          });
+          if (reqEpoch !== roomEpoch) return;
+          if (!postRes.ok) throw new Error(`POST HTTP ${postRes.status}`);
+
+          const afterFp = snapshotFingerprint(buildSnapshot());
+          if (!pushQueued && afterFp === snapshotFingerprint(merged)) {
+            hasUnsavedChanges = false;
+            setSyncStatus('synced', `Synced • ${formatTimeNow()}`);
+            return;
+          }
+        }
+        // Still had queued edits after max retries in this cycle
+        hasUnsavedChanges = true;
+        schedulePush(1500);
+      } catch (err) {
+        if (reqEpoch !== roomEpoch) return;
+        console.warn('Room sync POST failed:', err);
+        hasUnsavedChanges = true;
+        setSyncStatus('error', 'Offline • saved locally');
+      } finally {
+        if (reqEpoch === roomEpoch) {
+          inFlightPush = false;
+        }
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      if (!roomCode) return;
+      pollTimer = setInterval(() => {
+        if (document.hidden || !roomCode || inFlightPush) return;
+        if (hasUnsavedChanges) {
+          pushRoomNow();
+        } else {
+          pullRoom(roomCode);
+        }
+      }, POLL_INTERVAL_MS);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    window.manualSync = async () => {
+      if (!roomCode) {
+        openShareModal();
+        showToast('Create or enter a room code to sync across devices', 'gold');
+        return;
+      }
+      if (hasUnsavedChanges) {
+        cancelScheduledPush();
+        await pushRoomNow();
+        if (!hasUnsavedChanges) showToast('Synced to cloud!', 'teal');
+      } else {
+        const res = await pullRoom(roomCode, { showSyncing: true, toastOnUpdate: true });
+        if (res.ok) showToast(`Room ${roomCode} is up to date`, 'teal');
+        else if (!res.stale) showToast('Sync failed — saved locally', 'info');
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!roomCode) return;
+      if (document.visibilityState === 'visible') {
+        if (hasUnsavedChanges) pushRoomNow();
+        else pullRoom(roomCode);
+      } else if (pushTimer) {
+        cancelScheduledPush();
+        pushRoomNow();
+      }
+    });
+
+    window.addEventListener('online', () => {
+      if (!roomCode) return;
+      if (hasUnsavedChanges) pushRoomNow();
+      else pullRoom(roomCode, { showSyncing: true });
+    });
 
     // --- TOAST ---
     window.showToast = (msg, type = 'info') => {
@@ -682,6 +1110,27 @@
       container.appendChild(el);
       setTimeout(() => el.remove(), 2800);
     };
+
+    // --- CLIPBOARD HELPER ---
+    async function copyText(text, successMsg, tone = 'gold') {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg, tone);
+          return;
+        }
+      } catch {}
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(successMsg, tone);
+    }
 
     // --- RENDER DASHBOARD ---
     function updateDashboard() {
@@ -750,7 +1199,7 @@
         if (status === 'winners' && !item.emmyWinner) return false;
         if (status === 'shortlisted' && (!item.oscarShortlists || item.oscarShortlists.length === 0)) return false;
 
-        if (platform !== 'all' && !item.platform.toLowerCase().includes(platform.toLowerCase())) return false;
+        if (platform !== 'all' && !(item.platform || '').toLowerCase().includes(platform.toLowerCase())) return false;
 
         if (q) {
           const hay = `${item.title} ${item.platform} ${item.meta} ${item.details}`.toLowerCase();
@@ -770,7 +1219,6 @@
         if (sort === 'rating') {
           return (getEntry('me', b.id).rating || 0) - (getEntry('me', a.id).rating || 0);
         }
-        // Prominence default
         const scoreA = (a.emmyWinner ? 8 : 0) + (a.shows.length * 4) + a.ccaNoms + (a.oscarShortlists?.length || 0);
         const scoreB = (b.emmyWinner ? 8 : 0) + (b.shows.length * 4) + b.ccaNoms + (b.oscarShortlists?.length || 0);
         return scoreB - scoreA;
@@ -824,23 +1272,26 @@
       const me = getEntry('me', item.id);
       const fr = getEntry('friend', item.id);
       const phRing = item.highlight ? 'ring-1 ring-gold/45 border-gold/40' : '';
+      const safeId = escapeHtml(item.id);
+      const meName = escapeHtml(state.names.me);
+      const frName = escapeHtml(state.names.friend);
 
       return `
         <article class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 ${phRing}">
           <div class="space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <h3 class="font-display text-lg font-semibold text-ivory leading-snug ${me.watched ? 'line-through decoration-gold/50 text-ivory/75' : ''}">${item.title}</h3>
+                <h3 class="font-display text-lg font-semibold text-ivory leading-snug ${me.watched ? 'line-through decoration-gold/50 text-ivory/75' : ''}">${escapeHtml(item.title)}</h3>
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ivory/50 mt-0.5">
-                  <span>${item.year}</span>
+                  <span>${escapeHtml(item.year)}</span>
                   <span>•</span>
-                  <span class="text-ivory/70">${item.type}</span>
+                  <span class="text-ivory/70">${escapeHtml(item.type)}</span>
                   <span>•</span>
-                  <span>${item.platform}</span>
+                  <span>${escapeHtml(item.platform)}</span>
                 </div>
-                ${item.meta ? `<p class="text-[11px] ${item.highlight ? 'text-gold font-medium' : 'text-ivory/45'} mt-0.5">${item.meta}</p>` : ''}
+                ${item.meta ? `<p class="text-[11px] ${item.highlight ? 'text-gold font-medium' : 'text-ivory/45'} mt-0.5">${escapeHtml(item.meta)}</p>` : ''}
               </div>
-              <button onclick="toggleFav('${item.id}')" title="Favorite" class="p-1.5 rounded-lg hover:bg-white/5 text-sm transition ${me.fav ? 'text-crimson' : 'text-ivory/25 hover:text-ivory/60'}">
+              <button onclick="toggleFav('${safeId}')" title="Favorite" class="p-1.5 rounded-lg hover:bg-white/5 text-sm transition ${me.fav ? 'text-crimson' : 'text-ivory/25 hover:text-ivory/60'}">
                 ${me.fav ? '♥' : '♡'}
               </button>
             </div>
@@ -849,25 +1300,25 @@
 
             ${item.oscarShortlists?.length ? `
               <div class="flex flex-wrap gap-1">
-                ${item.oscarShortlists.slice(0, 4).map(c => `<span class="px-1.5 py-0.5 rounded bg-obsidian text-[9px] text-ivory/60 border border-ivory/10">${c}</span>`).join('')}
+                ${item.oscarShortlists.slice(0, 4).map(c => `<span class="px-1.5 py-0.5 rounded bg-obsidian text-[9px] text-ivory/60 border border-ivory/10">${escapeHtml(c)}</span>`).join('')}
                 ${item.oscarShortlists.length > 4 ? `<span class="px-1.5 py-0.5 rounded bg-obsidian text-[9px] text-gold">+${item.oscarShortlists.length - 4} more</span>` : ''}
               </div>
             ` : ''}
 
-            <p class="text-[11px] text-ivory/60 leading-relaxed line-clamp-2">${item.details || ''}</p>
+            <p class="text-[11px] text-ivory/60 leading-relaxed line-clamp-2">${escapeHtml(item.details || '')}</p>
           </div>
 
           <div class="pt-3 border-t border-ivory/8 flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <button onclick="toggleWatch('me', '${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${me.watched ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-ivory/70 border-ivory/15 hover:border-gold/50'}">
-                <span>${me.watched ? '✓' : '○'}</span> ${state.names.me}
+              <button onclick="toggleWatch('me', '${safeId}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${me.watched ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-ivory/70 border-ivory/15 hover:border-gold/50'}">
+                <span>${me.watched ? '✓' : '○'}</span> ${meName}
               </button>
-              <button onclick="toggleWatch('friend', '${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${fr.watched ? 'bg-teal text-obsidian border-teal' : 'bg-obsidian text-ivory/60 border-ivory/15 hover:border-teal/50'}">
-                <span>${fr.watched ? '✓' : '○'}</span> ${state.names.friend}
+              <button onclick="toggleWatch('friend', '${safeId}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${fr.watched ? 'bg-teal text-obsidian border-teal' : 'bg-obsidian text-ivory/60 border-ivory/15 hover:border-teal/50'}">
+                <span>${fr.watched ? '✓' : '○'}</span> ${frName}
               </button>
             </div>
 
-            <button onclick="openNoteModal('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-obsidian hover:bg-surfaceHover border border-ivory/10 text-ivory/75 transition flex items-center gap-1">
+            <button onclick="openNoteModal('${safeId}')" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-obsidian hover:bg-surfaceHover border border-ivory/10 text-ivory/75 transition flex items-center gap-1">
               ${me.rating > 0 ? `<span class="text-gold">★ ${me.rating}</span>` : '<span>☆</span>'}
               <span>${me.note ? 'Note' : 'Rate'}</span>
             </button>
@@ -879,26 +1330,30 @@
     function renderListRow(item) {
       const me = getEntry('me', item.id);
       const fr = getEntry('friend', item.id);
+      const safeId = escapeHtml(item.id);
+      const meName = escapeHtml(state.names.me);
+      const frName = escapeHtml(state.names.friend);
+
       return `
         <div class="card-surface rounded-xl px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
           <div class="flex-1 min-w-[200px]">
             <div class="flex items-center gap-2 flex-wrap">
-              <button onclick="toggleFav('${item.id}')" class="text-xs ${me.fav ? 'text-crimson' : 'text-ivory/20 hover:text-ivory/60'}">${me.fav ? '♥' : '♡'}</button>
-              <span class="font-display text-base font-semibold ${me.watched ? 'line-through text-ivory/60' : 'text-ivory'}">${item.title}</span>
-              <span class="text-[11px] text-ivory/45">${item.type} • ${item.platform}</span>
+              <button onclick="toggleFav('${safeId}')" class="text-xs ${me.fav ? 'text-crimson' : 'text-ivory/20 hover:text-ivory/60'}">${me.fav ? '♥' : '♡'}</button>
+              <span class="font-display text-base font-semibold ${me.watched ? 'line-through text-ivory/60' : 'text-ivory'}">${escapeHtml(item.title)}</span>
+              <span class="text-[11px] text-ivory/45">${escapeHtml(item.type)} • ${escapeHtml(item.platform)}</span>
             </div>
             <div class="flex flex-wrap gap-1 mt-1 pl-5">${renderBadges(item)}</div>
           </div>
 
           <div class="flex items-center gap-2 flex-shrink-0">
-            <button onclick="openNoteModal('${item.id}')" class="px-2 py-1 rounded-lg text-[11px] bg-obsidian border border-ivory/10 text-ivory/70">
+            <button onclick="openNoteModal('${safeId}')" class="px-2 py-1 rounded-lg text-[11px] bg-obsidian border border-ivory/10 text-ivory/70">
               ${me.rating > 0 ? `★ ${me.rating}` : 'Rate'}
             </button>
-            <button onclick="toggleWatch('me', '${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${me.watched ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-ivory/65 border-ivory/15'}">
-              ${me.watched ? '✓' : '○'} ${state.names.me}
+            <button onclick="toggleWatch('me', '${safeId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${me.watched ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-ivory/65 border-ivory/15'}">
+              ${me.watched ? '✓' : '○'} ${meName}
             </button>
-            <button onclick="toggleWatch('friend', '${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${fr.watched ? 'bg-teal text-obsidian border-teal' : 'bg-obsidian text-ivory/55 border-ivory/15'}">
-              ${fr.watched ? '✓' : '○'} ${state.names.friend}
+            <button onclick="toggleWatch('friend', '${safeId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${fr.watched ? 'bg-teal text-obsidian border-teal' : 'bg-obsidian text-ivory/55 border-ivory/15'}">
+              ${fr.watched ? '✓' : '○'} ${frName}
             </button>
           </div>
         </div>
@@ -907,17 +1362,21 @@
 
     // --- INTERACTIONS ---
     window.toggleWatch = (user, id) => {
-      const entry = getEntry(user, id);
+      const entry = ensureEntry(user, id);
       entry.watched = !entry.watched;
+      entry.updatedAt = nextTimestamp(entry.updatedAt);
       saveLocalState();
       renderCatalog();
+      schedulePush();
     };
 
     window.toggleFav = (id) => {
-      const entry = getEntry('me', id);
+      const entry = ensureEntry('me', id);
       entry.fav = !entry.fav;
+      entry.updatedAt = nextTimestamp(entry.updatedAt);
       saveLocalState();
       renderCatalog();
+      schedulePush();
     };
 
     window.setDashboardUser = (user) => {
@@ -974,16 +1433,18 @@
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
 
     window.openNoteModal = (id) => {
-      activeNoteId = id;
       const item = state.catalog.find(t => t.id === id);
+      if (!item) return;
+      activeNoteId = id;
       const me = getEntry('me', id);
       const fr = getEntry('friend', id);
+      modalRating = Number(me.rating) || 0;
 
       document.getElementById('note-modal-title').textContent = item.title;
       document.getElementById('note-modal-sub').textContent = `${item.year} • ${item.type} • ${item.platform}`;
       document.getElementById('note-modal-textarea').value = me.note || '';
 
-      renderStars(me.rating || 0);
+      renderStars(modalRating);
 
       const fp = document.getElementById('friend-note-preview');
       if (fr.note) {
@@ -1004,17 +1465,20 @@
     }
 
     window.setModalRating = (n) => {
-      if (!activeNoteId) return;
-      getEntry('me', activeNoteId).rating = n;
+      modalRating = n;
       renderStars(n);
     };
 
     window.saveNoteModal = () => {
       if (!activeNoteId) return;
-      getEntry('me', activeNoteId).note = document.getElementById('note-modal-textarea').value.trim();
+      const entry = ensureEntry('me', activeNoteId);
+      entry.rating = modalRating;
+      entry.note = document.getElementById('note-modal-textarea').value.trim();
+      entry.updatedAt = nextTimestamp(entry.updatedAt);
       saveLocalState();
       renderCatalog();
       closeModal('note-modal');
+      schedulePush();
       showToast('Saved rating & note!', 'gold');
     };
 
@@ -1049,15 +1513,16 @@
       body.innerHTML = Object.entries(groups).map(([cat, list]) => `
         <details open class="rounded-xl bg-obsidian border border-ivory/10 overflow-hidden">
           <summary class="px-4 py-3 cursor-pointer font-semibold text-xs text-ivory flex items-center justify-between hover:bg-white/5">
-            <span>${cat}</span>
+            <span>${escapeHtml(cat)}</span>
             <span class="text-ivory/45">${list.length} titles</span>
           </summary>
           <div class="p-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-ivory/5">
             ${list.map(t => {
               const watched = getEntry('me', t.id).watched;
+              const safeId = escapeHtml(t.id);
               return `
-                <button onclick="toggleWatch('me', '${t.id}'); renderCategoryBreakdown('${show}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition ${watched ? 'bg-gold/15 border border-gold/40 text-gold' : 'bg-surface border border-ivory/10 text-ivory/80 hover:border-ivory/25'}">
-                  <span class="truncate">${t.title}</span>
+                <button onclick="toggleWatch('me', '${safeId}'); renderCategoryBreakdown('${escapeHtml(show)}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition ${watched ? 'bg-gold/15 border border-gold/40 text-gold' : 'bg-surface border border-ivory/10 text-ivory/80 hover:border-ivory/25'}">
+                  <span class="truncate">${escapeHtml(t.title)}</span>
                   <span class="flex-shrink-0 font-bold">${watched ? '✓' : '○'}</span>
                 </button>
               `;
@@ -1081,6 +1546,7 @@
       const newItem = {
         id: 'custom_' + Date.now(),
         isCustom: true,
+        updatedAt: nextTimestamp(),
         title,
         year: 2026,
         type: document.getElementById('custom-type').value,
@@ -1095,6 +1561,7 @@
       state.catalog.unshift(newItem);
       saveLocalState();
       renderCatalog();
+      schedulePush();
       closeModal('add-title-modal');
       e.target.reset();
       showToast(`Added "${title}" to tracker!`, 'teal');
@@ -1120,57 +1587,101 @@
     window.saveNames = () => {
       state.names.me = document.getElementById('input-name-me').value.trim() || 'Me';
       state.names.friend = document.getElementById('input-name-friend').value.trim() || 'Friend';
+      state.namesUpdatedAt = nextTimestamp(state.namesUpdatedAt);
       saveLocalState();
       renderCatalog();
+      schedulePush();
     };
 
     window.createNewRoomCode = () => {
-      const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+      const code = generateCode(8);
       document.getElementById('input-room-code').value = code;
-      joinRoomFromInput();
+      joinRoomFromInput({ carryLocalIfEmpty: true });
     };
 
-    window.joinRoomFromInput = () => {
-      const val = document.getElementById('input-room-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    window.joinRoomFromInput = async (opts = {}) => {
+      const prevRoom = roomCode;
+      const prevSnap = buildSnapshot();
+      const val = sanitizeRoomCode(document.getElementById('input-room-code').value);
+      document.getElementById('input-room-code').value = val;
+
+      const shouldCarryLocal = prevRoom === '' && hasAnyData(prevSnap) && (opts.carryLocalIfEmpty !== false);
+
+      if (val === prevRoom) {
+        if (roomCode) await manualSync();
+        else showToast('Currently in local mode', 'info');
+        return;
+      }
+
+      saveLocalState();
+      roomEpoch += 1;
+      cancelScheduledPush();
+      hasUnsavedChanges = false;
+      inFlightPush = false;
+      pushQueued = false;
+
       roomCode = val;
-      localStorage.setItem('awards_room_code', roomCode);
+      if (roomCode) localStorage.setItem('awards_room_code', roomCode);
+      else localStorage.removeItem('awards_room_code');
+
       const url = new URL(window.location.href);
       if (roomCode) url.searchParams.set('room', roomCode);
       else url.searchParams.delete('room');
       window.history.replaceState({}, '', url);
-      loadLocalState();
+
+      resetStateToEmpty();
+      const hadTargetLocalCache = loadLocalState();
       renderCatalog();
-      showToast(roomCode ? `Switched to room ${roomCode}` : 'Switched to local mode', 'gold');
+
+      if (!roomCode) {
+        stopPolling();
+        setSyncStatus('local', 'Saved locally');
+        showToast('Switched to local mode', 'gold');
+        return;
+      }
+
+      startPolling();
+      showToast(`Joining room ${roomCode}…`, 'gold');
+
+      const result = await pullRoom(roomCode, { showSyncing: true });
+      if (result.stale) return;
+
+      if (result.ok && result.data === null && !hadTargetLocalCache && shouldCarryLocal) {
+        applySnapshot(prevSnap);
+        saveLocalState();
+        renderCatalog();
+        hasUnsavedChanges = true;
+        await pushRoomNow();
+        showToast(`Created room ${roomCode} with your progress!`, 'gold');
+      } else if (!result.ok && !hadTargetLocalCache && shouldCarryLocal) {
+        applySnapshot(prevSnap);
+        saveLocalState();
+        renderCatalog();
+        hasUnsavedChanges = true;
+        showToast('Saved locally — will sync when server responds', 'info');
+      } else if (result.ok) {
+        showToast(`Synced room ${roomCode}`, 'teal');
+      }
     };
 
     window.copyShareLink = () => {
+      if (!roomCode) {
+        showToast('Generate or join a room code first to sync!', 'gold');
+        return;
+      }
       const url = new URL(window.location.href);
-      if (roomCode) url.searchParams.set('room', roomCode);
-      const text = url.toString();
-      const input = document.createElement('input');
-      input.value = text;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      input.remove();
-      showToast('Shareable room link copied!', 'gold');
+      url.searchParams.set('room', roomCode);
+      copyText(url.toString(), 'Shareable room link copied!', 'gold');
     };
 
     window.copyShareableTextList = () => {
       const meWatched = state.catalog.filter(t => getEntry('me', t.id).watched).map(t => `✅ ${t.title}`);
       const txt = `🎬 Awards Tracker 2026–2027 (${state.names.me}: ${meWatched.length}/${state.catalog.length} watched)\n` + meWatched.join('\n');
-      const ta = document.createElement('textarea');
-      ta.value = txt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-      showToast('Text summary copied to clipboard!', 'teal');
+      copyText(txt, 'Text summary copied to clipboard!', 'teal');
     };
 
     window.exportJSON = () => {
-      const customTitles = state.catalog.filter(t => t.isCustom);
-      const blob = new Blob([JSON.stringify({ progress: state.progress, names: state.names, customTitles }, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify(buildSnapshot(), null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `awards-tracker-2026-2027-${roomCode || 'backup'}.json`;
@@ -1185,14 +1696,59 @@
       reader.onload = (e) => {
         try {
           const data = JSON.parse(e.target.result);
-          if (data.progress) state.progress = data.progress;
-          if (data.names) state.names = data.names;
-          if (data.customTitles) state.catalog = [...INITIAL_CATALOG, ...data.customTitles];
+          const ts = Date.now();
+
+          if (data.progress && typeof data.progress === 'object') {
+            ['me', 'friend'].forEach(u => {
+              const src = data.progress[u] || {};
+              Object.keys(src).forEach(id => {
+                const entry = src[id];
+                if (entry && hasEntryActivity(entry)) {
+                  state.progress[u][id] = {
+                    watched: !!entry.watched,
+                    rating: Number(entry.rating) || 0,
+                    note: typeof entry.note === 'string' ? entry.note : '',
+                    fav: !!entry.fav,
+                    updatedAt: nextTimestamp(Math.max(ts, Number(entry.updatedAt) || 0))
+                  };
+                }
+              });
+            });
+          }
+
+          if (data.names) {
+            state.names = {
+              me: (data.names.me || 'Me').trim() || 'Me',
+              friend: (data.names.friend || 'Friend').trim() || 'Friend'
+            };
+            state.namesUpdatedAt = nextTimestamp(Math.max(ts, Number(data.namesUpdatedAt) || 0));
+          }
+
+          if (Array.isArray(data.customTitles)) {
+            const baseIds = new Set(INITIAL_CATALOG.map(t => t.id));
+            const existingMap = new Map(state.catalog.filter(t => t.isCustom).map(t => [t.id, t]));
+            data.customTitles.forEach(item => {
+              if (item && item.id && !baseIds.has(item.id)) {
+                existingMap.set(item.id, {
+                  ...item,
+                  isCustom: true,
+                  updatedAt: nextTimestamp(Math.max(ts, Number(item.updatedAt) || 0))
+                });
+              }
+            });
+            state.catalog = [...Array.from(existingMap.values()), ...INITIAL_CATALOG];
+          }
+
           saveLocalState();
           renderCatalog();
+          if (roomCode) {
+            schedulePush(100);
+          }
           showToast('Backup imported successfully!', 'teal');
         } catch {
           showToast('Invalid JSON backup file.', 'info');
+        } finally {
+          event.target.value = '';
         }
       };
       reader.readAsText(file);
@@ -1201,6 +1757,12 @@
     // --- INIT ---
     loadLocalState();
     renderCatalog();
+    if (roomCode) {
+      startPolling();
+      pullRoom(roomCode, { showSyncing: true });
+    } else {
+      setSyncStatus('local', 'Saved locally');
+    }
   </script>
 </body>
 </html>
