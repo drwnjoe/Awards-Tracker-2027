@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Awards Tracker 2026–2027</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0b0d12',
+            surface: '#141821',
+            surfaceHover: '#1a202c',
+            gold: '#e2b866',
+            crimson: '#e05d6f',
+            teal: '#45b7c8',
+            ivory: '#f5f3ee',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0d12;
+      color: #f5f3ee;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Playfair Display', Georgia, serif; }
+    .glass-panel {
+      background: rgba(20, 24, 33, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 243, 238, 0.08);
+    }
+    .card-surface {
+      background-color: #141821;
+      border: 1px solid rgba(245, 243, 238, 0.07);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-surface:hover {
+      border-color: rgba(226, 184, 102, 0.3);
+      box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+    }
+    .scrollbar-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: #0b0d12; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(226, 184, 102, 0.3); border-radius: 999px; }
+    .toast-enter { animation: toastIn 0.25s ease-out forwards; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ring-transition { transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-gold/30 selection:text-ivory">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-ivory/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold/25 to-gold/5 border border-gold/40 flex items-center justify-center text-gold shadow-inner">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.39 7.36h7.74l-6.26 4.55 2.39 7.36L12 16.72l-6.26 4.55 2.39-7.36-6.26-4.55h7.74L12 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-lg sm:text-xl font-semibold tracking-tight text-ivory leading-none">
+            Awards Tracker <span class="text-gold">2026–2027</span>
+          </h1>
+          <div class="flex items-center gap-2 mt-0.5 text-[11px] text-ivory/55">
+            <span id="room-badge" class="inline-flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" id="sync-dot"></span>
+              Room: <strong id="header-room-code" class="text-ivory/80 font-mono">LOCAL</strong>
+            </span>
+            <span class="hidden sm:inline">•</span>
+            <span class="hidden sm:inline" id="header-sync-status">Saved locally</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openCategoryModal()" class="px-3 py-2 rounded-xl text-xs font-medium bg-surface hover:bg-surfaceHover border border-ivory/10 text-ivory/90 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+          <span class="hidden sm:inline">Categories</span>
+        </button>
+        <button onclick="openAddTitleModal()" class="px-3 py-2 rounded-xl text-xs font-medium bg-surface hover:bg-surfaceHover border border-ivory/10 text-ivory/90 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-teal" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden sm:inline">Add Title</span>
+        </button>
+        <button onclick="openShareModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold hover:bg-gold/90 text-obsidian transition flex items-center gap-1.5 shadow-lg shadow-gold/15">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+          </svg>
+          Share Room
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Hero Awards Calendar Banner -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+      <!-- 78th Emmys -->
+      <div class="rounded-2xl p-4 bg-gradient-to-br from-teal/15 via-surface to-surface border border-teal/25 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal/20 text-teal border border-teal/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal"></span>
+            Completed • Winners Marked
+          </span>
+          <span class="text-[11px] text-ivory/50 font-medium">Sep 14, 2026</span>
+        </div>
+        <div>
+          <h2 class="font-display text-lg font-semibold text-ivory">78th Primetime Emmy Awards</h2>
+          <p class="text-xs text-ivory/60 mt-0.5">Top Winners: <em>The Pitt</em> (6), <em>Widow's Bay</em> (14), <em>DTF St. Louis</em></p>
+        </div>
+      </div>
+
+      <!-- 32nd Critics' Choice -->
+      <div class="rounded-2xl p-4 bg-gradient-to-br from-crimson/15 via-surface to-surface border border-crimson/25 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-crimson/20 text-crimson border border-crimson/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-crimson animate-pulse"></span>
+            Nominees Live
+          </span>
+          <span class="text-[11px] text-ivory/50 font-medium">Jan 3, 2027</span>
+        </div>
+        <div>
+          <h2 class="font-display text-lg font-semibold text-ivory">32nd Critics' Choice Awards</h2>
+          <p class="text-xs text-ivory/60 mt-0.5">Host: Janelle James • Record 19 noms for <em>The Odyssey</em></p>
+        </div>
+      </div>
+
+      <!-- 99th Oscars -->
+      <div class="rounded-2xl p-4 bg-gradient-to-br from-gold/15 via-surface to-surface border border-gold/30 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gold/20 text-gold border border-gold/35">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
+            Shortlists Live • Noms Jan 21
+          </span>
+          <span class="text-[11px] text-ivory/50 font-medium">Mar 14, 2027</span>
+        </div>
+        <div>
+          <h2 class="font-display text-lg font-semibold text-ivory">99th Academy Awards (Oscars)</h2>
+          <p class="text-xs text-ivory/60 mt-0.5">Host: Conan O'Brien • 12-Category Shortlists (Dec 15, 2026)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-View Dashboard & Progress Ring Strip -->
+    <section class="card-surface rounded-2xl p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <!-- Ring & Overall Stats -->
+        <div class="flex items-center gap-5 flex-wrap">
+          <div class="relative w-20 h-20 flex-shrink-0">
+            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(245,243,238,0.08)" stroke-width="7"></circle>
+              <circle id="progress-ring-circle" class="ring-transition" cx="40" cy="40" r="34" fill="none" stroke="#e2b866" stroke-width="7" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="stat-overall-pct" class="font-display text-lg font-bold text-ivory leading-none">0%</span>
+              <span id="stat-active-label" class="text-[9px] uppercase tracking-wider text-ivory/50 mt-0.5">Me</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Total Watched</p>
+              <p class="font-display text-2xl font-semibold text-ivory mt-0.5"><span id="stat-watched-total">0</span><span class="text-sm text-ivory/40 font-sans font-normal">/<span id="stat-catalog-total">125</span></span></p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Films & Docs</p>
+              <p class="font-display text-2xl font-semibold text-gold mt-0.5"><span id="stat-films-watched">0</span><span class="text-sm text-ivory/40 font-sans font-normal">/<span id="stat-films-total">0</span></span></p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Series & TV</p>
+              <p class="font-display text-2xl font-semibold text-teal mt-0.5"><span id="stat-series-watched">0</span><span class="text-sm text-ivory/40 font-sans font-normal">/<span id="stat-series-total">0</span></span></p>
+            </div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Crossovers (2+)</p>
+              <p class="font-display text-2xl font-semibold text-crimson mt-0.5"><span id="stat-cross-watched">0</span><span class="text-sm text-ivory/40 font-sans font-normal">/<span id="stat-cross-total">0</span></span></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Switcher (Me vs Friend) -->
+        <div class="flex flex-col sm:items-end gap-2">
+          <span class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Dashboard Progress View</span>
+          <div class="inline-flex p-1 rounded-xl bg-obsidian border border-ivory/10">
+            <button id="view-user-me" onclick="setDashboardUser('me')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-gold text-obsidian">
+              <span id="label-me-btn">Me</span> (<span id="count-me-pill">0</span>)
+            </button>
+            <button id="view-user-friend" onclick="setDashboardUser('friend')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-ivory/65 hover:text-ivory">
+              <span id="label-friend-btn">Friend</span> (<span id="count-friend-pill">0</span>)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtering & Controls Bar -->
+    <section class="space-y-3">
+      <!-- Award Show Tabs -->
+      <div class="flex items-center gap-2 overflow-x-auto scrollbar-thin pb-1">
+        <button data-show="all" onclick="setFilter('show', 'all')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-ivory text-obsidian">All Titles</button>
+        <button data-show="oscars" onclick="setFilter('show', 'oscars')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-gold/25 text-gold hover:bg-gold/10">Oscars 2027</button>
+        <button data-show="cca" onclick="setFilter('show', 'cca')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-crimson/25 text-crimson hover:bg-crimson/10">Critics' Choice 2027</button>
+        <button data-show="emmys" onclick="setFilter('show', 'emmys')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-teal/25 text-teal hover:bg-teal/10">Emmys 2026</button>
+        <button data-show="crossovers" onclick="setFilter('show', 'crossovers')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-ivory/15 text-ivory/85 hover:bg-surfaceHover">★ Crossovers (2+ Shows)</button>
+        <button data-show="favorites" onclick="setFilter('show', 'favorites')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-ivory/15 text-ivory/85 hover:bg-surfaceHover">♥ Favorites</button>
+      </div>
+
+      <!-- Search, Dropdowns, View Toggle -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5">
+        <div class="lg:col-span-4 relative">
+          <svg class="w-4 h-4 text-ivory/40 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="search-input" type="text" placeholder="Search title, director, actor, country..." oninput="handleSearch(this.value)" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-surface border border-ivory/10 text-xs text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold/50 transition" />
+        </div>
+
+        <select id="filter-type" onchange="setFilter('type', this.value)" class="lg:col-span-2 px-3 py-2.5 rounded-xl bg-surface border border-ivory/10 text-xs text-ivory focus:outline-none focus:border-gold/50">
+          <option value="all">All Types</option>
+          <option value="Film">Films</option>
+          <option value="Series">Series</option>
+          <option value="TV Movie">TV Movies</option>
+          <option value="Doc & Animation">Docs & Animation</option>
+        </select>
+
+        <select id="filter-status" onchange="setFilter('status', this.value)" class="lg:col-span-2 px-3 py-2.5 rounded-xl bg-surface border border-ivory/10 text-xs text-ivory focus:outline-none focus:border-gold/50">
+          <option value="all">All Statuses</option>
+          <option value="unwatched">Unwatched (Me)</option>
+          <option value="watched">Watched (Me)</option>
+          <option value="friend_watched">Watched (Friend)</option>
+          <option value="winners">Emmy Winners Only</option>
+          <option value="shortlisted">Oscar Shortlisted</option>
+        </select>
+
+        <select id="filter-platform" onchange="setFilter('platform', this.value)" class="lg:col-span-2 px-3 py-2.5 rounded-xl bg-surface border border-ivory/10 text-xs text-ivory focus:outline-none focus:border-gold/50">
+          <option value="all">All Platforms/Studios</option>
+          <option value="Netflix">Netflix</option>
+          <option value="HBO Max">HBO / HBO Max</option>
+          <option value="Apple TV">Apple TV</option>
+          <option value="Hulu">Hulu / FX</option>
+          <option value="Prime Video">Prime Video</option>
+          <option value="Peacock">Peacock</option>
+          <option value="A24">A24</option>
+          <option value="Universal">Universal Pictures</option>
+          <option value="Warner Bros">Warner Bros.</option>
+          <option value="Amazon MGM">Amazon MGM</option>
+          <option value="Searchlight">Searchlight</option>
+          <option value="Neon">Neon</option>
+          <option value="Focus Features">Focus Features</option>
+          <option value="Disney">Disney / Pixar</option>
+        </select>
+
+        <div class="lg:col-span-2 flex items-center gap-2">
+          <select id="filter-sort" onchange="setFilter('sort', this.value)" class="w-full px-3 py-2.5 rounded-xl bg-surface border border-ivory/10 text-xs text-ivory focus:outline-none focus:border-gold/50">
+            <option value="prominence">Most Noms / Crossovers</option>
+            <option value="title">Title A–Z</option>
+            <option value="unwatched">Unwatched First</option>
+            <option value="rating">Highest Rating</option>
+          </select>
+          <div class="inline-flex p-1 rounded-xl bg-surface border border-ivory/10 flex-shrink-0">
+            <button id="btn-view-grid" onclick="setViewMode('grid')" title="Card View" class="p-1.5 rounded-lg bg-gold text-obsidian transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            </button>
+            <button id="btn-view-list" onclick="setViewMode('list')" title="Compact List View" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-ivory/50 px-1">
+        <span id="results-count">Showing 125 titles</span>
+        <button onclick="resetFilters()" class="hover:text-gold transition underline underline-offset-2">Reset filters</button>
+      </div>
+    </section>
+
+    <!-- Main Catalog Container -->
+    <section id="catalog-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden card-surface rounded-2xl p-10 text-center">
+      <p class="font-display text-xl text-ivory">No titles match your current filters</p>
+      <p class="text-xs text-ivory/50 mt-1">Try adjusting your search query or switching award show tabs.</p>
+      <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-gold text-obsidian text-xs font-semibold hover:bg-gold/90 transition">Clear All Filters</button>
+    </div>
+
+  </main>
+
+  <!-- Note & Rating Drawer Modal -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 border border-gold/25">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="note-modal-title" class="font-display text-xl font-semibold text-ivory leading-tight">Title</h3>
+          <p id="note-modal-sub" class="text-xs text-ivory/50 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('note-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory hover:bg-white/5">✕</button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium block">My Rating</label>
+        <div id="note-modal-stars" class="flex items-center gap-1.5"></div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium block">My Reaction / Notes</label>
+        <textarea id="note-modal-textarea" rows="3" placeholder="Write a quick thought, favorite scene, or Oscar prediction..." class="w-full p-3 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold"></textarea>
+      </div>
+
+      <div id="friend-note-preview" class="hidden p-3 rounded-xl bg-obsidian/70 border border-teal/20">
+        <p class="text-[10px] uppercase tracking-wider text-teal font-semibold mb-1"><span id="friend-note-author">Friend</span>'s Note</p>
+        <p id="friend-note-text" class="text-xs text-ivory/75 italic"></p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('note-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-obsidian border border-ivory/10 text-ivory/70 hover:text-ivory">Cancel</button>
+        <button onclick="saveNoteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gold text-obsidian hover:bg-gold/90">Save Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Breakdown Modal -->
+  <div id="category-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col border border-ivory/15">
+      <div class="p-5 border-b border-ivory/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-xl font-semibold text-ivory">Category Breakdown</h3>
+          <p class="text-xs text-ivory/50">Browse & check off titles directly by award category</p>
+        </div>
+        <button onclick="closeModal('category-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory hover:bg-white/5">✕</button>
+      </div>
+      <div class="p-4 border-b border-ivory/10 flex gap-2 overflow-x-auto scrollbar-thin">
+        <button onclick="renderCategoryBreakdown('oscars')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-obsidian">Oscars 2027 Shortlists</button>
+        <button onclick="renderCategoryBreakdown('cca')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-crimson border border-crimson/30">Critics' Choice 2027</button>
+        <button onclick="renderCategoryBreakdown('emmys')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-teal border border-teal/30">Emmys 2026 Winners & Noms</button>
+      </div>
+      <div id="category-breakdown-body" class="p-5 overflow-y-auto scrollbar-thin space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Add Custom Title Modal -->
+  <div id="add-title-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 border border-teal/30">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="font-display text-xl font-semibold text-ivory">Add Custom Title</h3>
+          <p class="text-xs text-ivory/50">Add new Oscar nominees (Jan 21, 2027) or personal picks</p>
+        </div>
+        <button onclick="closeModal('add-title-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory">✕</button>
+      </div>
+      <form onsubmit="submitCustomTitle(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] text-ivory/60 block mb-1">Title *</label>
+          <input id="custom-title" required type="text" placeholder="e.g. Untitled 2026 Film" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[11px] text-ivory/60 block mb-1">Type</label>
+            <select id="custom-type" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none">
+              <option value="Film">Film</option>
+              <option value="Series">Series</option>
+              <option value="TV Movie">TV Movie</option>
+              <option value="Doc">Documentary</option>
+              <option value="Animated Film">Animated Film</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-ivory/60 block mb-1">Distributor / Platform</label>
+            <input id="custom-platform" type="text" placeholder="e.g. Netflix, A24" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-ivory/60 block mb-1">Country / Director (Optional)</label>
+          <input id="custom-meta" type="text" placeholder="e.g. Philippines • Dir. ..." class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-[11px] text-ivory/60 block mb-1">Awards / Notes</label>
+          <input id="custom-awards" type="text" placeholder="e.g. Oscars 2027: Best Picture Nominee" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+        </div>
+        <div class="flex flex-wrap gap-3 pt-1 text-xs">
+          <label class="inline-flex items-center gap-1.5 text-gold"><input id="custom-oscars" type="checkbox" checked class="accent-gold" /> Oscars 2027</label>
+          <label class="inline-flex items-center gap-1.5 text-crimson"><input id="custom-cca" type="checkbox" class="accent-crimson" /> Critics' Choice</label>
+          <label class="inline-flex items-center gap-1.5 text-teal"><input id="custom-emmys" type="checkbox" class="accent-teal" /> Emmys 2026</label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('add-title-modal')" class="px-4 py-2 rounded-xl text-xs bg-obsidian border border-ivory/10 text-ivory/70">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gold text-obsidian hover:bg-gold/90">Add to Tracker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Share Room & Vercel Guide Modal -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-lg w-full p-5 space-y-4 border border-gold/25 max-h-[90vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 class="font-display text-xl font-semibold text-ivory">Share & Sync</h3>
+          <p class="text-xs text-ivory/50">Track side-by-side with a friend or host your own Vercel link</p>
+        </div>
+        <button onclick="closeModal('share-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory">✕</button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="flex gap-2 border-b border-ivory/10 pb-2">
+        <button onclick="switchShareTab('room')" id="tab-share-room" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-obsidian">Share Room</button>
+        <button onclick="switchShareTab('export')" id="tab-share-export" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-ivory/70">Export / Import</button>
+        <button onclick="switchShareTab('vercel')" id="tab-share-vercel" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-ivory/70">Deploy on Vercel</button>
+      </div>
+
+      <!-- Room Tab -->
+      <div id="share-panel-room" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-ivory/60 block mb-1">My Display Name</label>
+            <input id="input-name-me" type="text" value="Me" onchange="saveNames()" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-[11px] text-ivory/60 block mb-1">Friend's Display Name</label>
+            <input id="input-name-friend" type="text" value="Friend" onchange="saveNames()" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-obsidian border border-ivory/10 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wider text-ivory/50">Active Room Code</span>
+            <button onclick="createNewRoomCode()" class="text-[11px] text-gold hover:underline">Generate New Room</button>
+          </div>
+          <div class="flex gap-2">
+            <input id="input-room-code" type="text" placeholder="Enter room code" class="flex-1 px-3 py-2 rounded-lg bg-surface border border-ivory/15 text-xs font-mono text-ivory uppercase focus:outline-none focus:border-gold" />
+            <button onclick="joinRoomFromInput()" class="px-3.5 py-2 rounded-lg bg-surfaceHover hover:bg-ivory/15 text-xs font-semibold text-ivory border border-ivory/15">Join</button>
+          </div>
+          <button onclick="copyShareLink()" class="w-full mt-1 py-2 rounded-lg bg-gold hover:bg-gold/90 text-obsidian text-xs font-semibold transition">Copy Shareable Room Link</button>
+        </div>
+        <p class="text-[11px] text-ivory/45 leading-relaxed">
+          Note: When Firebase is configured in your hosting environment, rooms sync live in real time across devices. Standalone browser usage automatically saves all progress to your device.
+        </p>
+      </div>
+
+      <!-- Export / Import Tab -->
+      <div id="share-panel-export" class="hidden space-y-3">
+        <button onclick="copyShareableTextList()" class="w-full py-2.5 rounded-xl bg-surfaceHover hover:bg-ivory/10 border border-ivory/15 text-xs font-semibold text-ivory transition">
+          Copy Shareable Text Summary (for Chat/Discord)
+        </button>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportJSON()" class="py-2.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/30 text-xs font-semibold text-gold transition">Download Backup JSON</button>
+          <label class="py-2.5 rounded-xl bg-teal/15 hover:bg-teal/25 border border-teal/30 text-xs font-semibold text-teal text-center cursor-pointer transition">
+            Import Backup JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Vercel Tab -->
+      <div id="share-panel-vercel" class="hidden space-y-3 text-xs text-ivory/80">
+        <p class="text-ivory/60">Deploy this tracker to your own live, shareable <strong class="text-ivory">.vercel.app</strong> link in 60 seconds:</p>
+        <ol class="space-y-2.5 list-decimal list-inside bg-obsidian p-4 rounded-xl border border-ivory/10">
+          <li>Download this file (or save the code) and rename it to <code class="text-gold bg-surface px-1.5 py-0.5 rounded">index.html</code>.</li>
+          <li>Create a free repository on <strong>GitHub</strong> and upload <code class="text-gold bg-surface px-1.5 py-0.5 rounded">index.html</code>.</li>
+          <li>Go to <strong>vercel.com</strong>, click <strong>Add New Project</strong>, select your repo, and click <strong>Deploy</strong>.</li>
+        </ol>
+        <p class="text-[11px] text-ivory/50">Once deployed, share your URL with <code class="text-gold">?room=YOURCODE</code> so friends land directly on your shared list!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script type="module">
+    // --- VERIFIED 2026–2027 CATALOG (125 TITLES) ---
+    const INITIAL_CATALOG = [
+      // FILMS
+      { id: 't1', title: 'The Odyssey', year: 2026, type: 'Film', platform: 'Universal Pictures', meta: 'Dir. Christopher Nolan', shows: ['cca', 'oscars'], ccaNoms: 19, emmyWinner: false, oscarShortlists: ['Casting', 'Cinematography', 'Makeup & Hairstyling', 'Original Score', 'Original Song', 'Sound', 'VFX'], details: 'CCA 2027: 19 noms (record!) incl. Best Picture, Director, Actor (Matt Damon), Supp. Actress (Anne Hathaway, Samantha Morton), Supp. Actor (John Leguizamo, Robert Pattinson), Adapted Screenplay, Song ("When I\'m Home"); Oscars 2027: Top BP Contender.' },
+      { id: 't2', title: 'Dune: Part Three', year: 2026, type: 'Film', platform: 'Warner Bros.', meta: 'Dir. Denis Villeneuve', shows: ['cca', 'oscars'], ccaNoms: 11, emmyWinner: false, oscarShortlists: ['Cinematography', 'Makeup & Hairstyling', 'Original Score', 'Sound', 'VFX'], details: 'CCA 2027: 11 noms incl. Best Picture, Director, Adapted Screenplay, Cinematography, Production Design, Hair & Makeup; Oscars 2027: BP Contender.' },
+      { id: 't3', title: 'La Bola Negra', year: 2026, type: 'Film', platform: 'Netflix', meta: 'Spain • Dir. Javier Calvo & Javier Ambrossi', shows: ['cca', 'oscars'], ccaNoms: 11, emmyWinner: false, oscarShortlists: ['Casting', 'Cinematography', 'International Feature', 'Original Score', 'Original Song'], details: 'CCA 2027: 11 noms incl. Best Picture, Director, Foreign Language Film, Supp. Actor (Guitarricadelafuente), Adapted Screenplay, Song ("La Nieve"); Oscars 2027: BP Contender.' },
+      { id: 't4', title: 'Project Hail Mary', year: 2026, type: 'Film', platform: 'Amazon MGM Studios', meta: 'Starring Ryan Gosling', shows: ['cca', 'oscars'], ccaNoms: 9, emmyWinner: false, oscarShortlists: ['Cinematography', 'Original Score', 'Sound', 'VFX'], details: 'CCA 2027: 9 noms incl. Best Picture, Actor (Ryan Gosling), Adapted Screenplay, Cinematography, Production Design, Score; Oscars 2027: BP Contender.' },
+      { id: 't5', title: 'Wild Horse Nine', year: 2026, type: 'Film', platform: 'Searchlight Pictures', meta: 'Dir. Martin McDonagh', shows: ['cca', 'oscars'], ccaNoms: 7, emmyWinner: false, oscarShortlists: ['Casting', 'Cinematography', 'Original Score'], details: 'CCA 2027: 7 noms incl. Best Picture, Director, Comedy, Original Screenplay, Actor (John Malkovich), Supp. Actor (Sam Rockwell), Casting.' },
+      { id: 't6', title: 'The Invite', year: 2026, type: 'Film', platform: 'A24', meta: 'Dir. Olivia Wilde', shows: ['cca', 'oscars'], ccaNoms: 6, emmyWinner: false, oscarShortlists: ['Original Score'], details: 'CCA 2027: 6 noms incl. Best Picture, Director, Actress (Olivia Wilde), Supp. Actress (Penélope Cruz), Adapted Screenplay, Comedy.' },
+      { id: 't7', title: 'You Can See Everything', year: 2026, type: 'Doc Hybrid', platform: 'A24', meta: 'Dir. Nathan Fielder & Lance Oppenheim', shows: ['cca', 'oscars'], ccaNoms: 5, emmyWinner: false, oscarShortlists: ['Cinematography', 'Documentary Feature', 'Original Score'], details: 'CCA 2027: 5 noms incl. Best Picture, Director, Supp. Actress (Amanda Seyfried), Score.' },
+      { id: 't8', title: 'The Debut', year: 2026, type: 'Film', platform: 'A24', meta: 'Dir. Jesse Eisenberg', shows: ['cca', 'oscars'], ccaNoms: 5, emmyWinner: false, oscarShortlists: ['Casting', 'Original Score', 'Original Song'], details: 'CCA 2027: 5 noms incl. Best Actress (Julianne Moore), Supp. Actor (Paul Giamatti), Original Screenplay, Comedy, Song.' },
+      { id: 't9', title: 'I Play Rocky', year: 2026, type: 'Film', platform: 'Amazon MGM Studios', meta: 'Starring Anthony Ippolito', shows: ['cca', 'oscars'], ccaNoms: 4, emmyWinner: false, oscarShortlists: ['Casting'], details: 'CCA 2027: 4 noms incl. Best Picture, Actor (Anthony Ippolito), Original Screenplay, Casting.' },
+      { id: 't10', title: 'Elsinore', year: 2026, type: 'Film', platform: 'Focus Features', meta: 'Starring Andrew Scott', shows: ['cca', 'oscars'], ccaNoms: 2, emmyWinner: false, oscarShortlists: ['Casting'], details: 'CCA 2027: 2 noms incl. Best Picture, Actor (Andrew Scott).' },
+      { id: 't11', title: 'Possible Love', year: 2026, type: 'Film', platform: 'Netflix', meta: 'South Korea • Dir. Lee Chang-dong', shows: ['cca', 'oscars'], ccaNoms: 3, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'CCA 2027: 3 noms incl. Best Picture, Actress (Jeon Do-yeon), Foreign Language Film.' },
+      { id: 't12', title: 'All of a Sudden', year: 2026, type: 'Film', platform: 'Neon', meta: 'Japan • Dir. Ryusuke Hamaguchi', shows: ['cca', 'oscars'], ccaNoms: 3, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'CCA 2027: 3 noms incl. Foreign Language Film, Supp. Actress (Tao Okamoto), Adapted Screenplay.' },
+      { id: 't13', title: 'Digger', year: 2026, type: 'Film', platform: 'Warner Bros.', meta: '', shows: ['cca', 'oscars'], ccaNoms: 3, emmyWinner: false, oscarShortlists: ['Cinematography', 'Makeup & Hairstyling', 'Original Score', 'Sound', 'VFX'], details: 'CCA 2027: 3 noms incl. Cinematography, Production Design, Hair & Makeup; Oscars 2027: BP Contender.' },
+      { id: 't14', title: 'Club Kid', year: 2026, type: 'Film', platform: 'A24', meta: '', shows: ['cca', 'oscars'], ccaNoms: 4, emmyWinner: false, oscarShortlists: ['Casting'], details: 'CCA 2027: 4 noms incl. Comedy, Original Screenplay, Casting, Young Actor.' },
+      { id: 't15', title: 'Behemoth!', year: 2026, type: 'Film', platform: 'Searchlight Pictures', meta: '', shows: ['cca', 'oscars'], ccaNoms: 4, emmyWinner: false, oscarShortlists: ['Sound', 'Original Song'], details: 'CCA 2027: 4 noms incl. Score, Song ("Your God Is Sleeping"), Young Actress.' },
+      { id: 't16', title: 'Godzilla Minus Zero', year: 2026, type: 'Film', platform: 'GKIDS', meta: 'Japan', shows: ['cca', 'oscars'], ccaNoms: 4, emmyWinner: false, oscarShortlists: ['VFX'], details: 'CCA 2027: 4 noms incl. Score; Oscars 2027: Shortlisted in Visual Effects.' },
+      { id: 't17', title: 'Wildwood', year: 2026, type: 'Animated Film', platform: 'Laika', meta: '', shows: ['cca', 'oscars'], ccaNoms: 4, emmyWinner: false, oscarShortlists: ['Cinematography', 'Original Score', 'Original Song', 'VFX'], details: 'CCA 2027: 4 noms incl. Animated Feature, Cinematography, Production Design.' },
+      { id: 't18', title: 'Toy Story 5', year: 2026, type: 'Animated Film', platform: 'Pixar / Disney', meta: '', shows: ['cca', 'oscars'], ccaNoms: 2, emmyWinner: false, oscarShortlists: ['Original Score', 'Original Song'], details: 'CCA 2027: 2 noms incl. Animated Feature, Song ("I Knew It, I Knew You").' },
+      { id: 't19', title: 'Coyote vs. Acme', year: 2026, type: 'Animated Film', platform: 'Ketchup Entertainment', meta: 'Animated/Hybrid', shows: ['cca'], ccaNoms: 3, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 3 noms incl. Animated Feature, Comedy.' },
+      { id: 't20', title: 'Hoppers', year: 2026, type: 'Animated Film', platform: 'Disney', meta: '', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Nominee, Animated Feature.' },
+      { id: 't21', title: 'Ray Gunn', year: 2026, type: 'Animated Film', platform: 'Netflix', meta: '', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Nominee, Animated Feature.' },
+      { id: 't22', title: 'Tangles', year: 2026, type: 'Animated Film', platform: 'Independent Film Co.', meta: '', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Nominee, Animated Feature.' },
+      { id: 't23', title: 'Obsession', year: 2026, type: 'Film', platform: 'Focus Features', meta: 'Starring Inde Navarrette', shows: ['cca', 'oscars'], ccaNoms: 3, emmyWinner: false, oscarShortlists: ['Original Score'], details: 'CCA 2027: 3 noms incl. Actress (Inde Navarrette), Original Screenplay, Editing.' },
+      { id: 't24', title: 'Artificial', year: 2026, type: 'Film', platform: 'Neon', meta: 'Starring Andrew Garfield', shows: ['cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 2 noms incl. Supp. Actor (Andrew Garfield), Original Screenplay.' },
+      { id: 't25', title: 'Michael', year: 2026, type: 'Film', platform: 'Lionsgate', meta: '', shows: ['cca', 'oscars'], ccaNoms: 2, emmyWinner: false, oscarShortlists: ['Makeup & Hairstyling', 'Sound'], details: 'CCA 2027: 2 noms incl. Hair & Makeup, Young Actor.' },
+      { id: 't26', title: 'Disclosure Day', year: 2026, type: 'Film', platform: 'Universal Pictures', meta: 'Starring Emily Blunt', shows: ['cca', 'oscars'], ccaNoms: 1, emmyWinner: false, oscarShortlists: ['Cinematography', 'Original Score', 'Sound'], details: 'CCA 2027: Nominee, Actress (Emily Blunt).' },
+      { id: 't27', title: 'Rose', year: 2026, type: 'Film', platform: 'MUBI', meta: 'Austria • Starring Sandra Hüller', shows: ['cca', 'oscars'], ccaNoms: 1, emmyWinner: false, oscarShortlists: ['Cinematography', 'International Feature'], details: 'CCA 2027: Nominee, Actress (Sandra Hüller).' },
+      { id: 't28', title: 'Fjord', year: 2026, type: 'Film', platform: 'Neon', meta: 'Romania', shows: ['cca', 'oscars'], ccaNoms: 2, emmyWinner: false, oscarShortlists: ['Casting', 'Cinematography', 'International Feature'], details: 'CCA 2027: 2 noms incl. Foreign Language Film, Young Actress.' },
+      { id: 't29', title: 'Fatherland', year: 2026, type: 'Film', platform: 'MUBI', meta: 'Poland', shows: ['cca', 'oscars'], ccaNoms: 1, emmyWinner: false, oscarShortlists: ['Cinematography', 'International Feature', 'Makeup & Hairstyling'], details: 'CCA 2027: Nominee, Foreign Language Film.' },
+      { id: 't30', title: 'Minotaur', year: 2026, type: 'Film', platform: 'Theatrical', meta: 'France', shows: ['cca', 'oscars'], ccaNoms: 1, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'CCA 2027: Nominee, Foreign Language Film.' },
+      { id: 't31', title: 'Filipiñana', year: 2026, type: 'Film', platform: 'Theatrical', meta: 'Philippines 🇵🇭 • Official PH Entry', highlight: true, shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'Oscars 2027: Shortlisted in International Feature Film (Official PH Entry!).' },
+      { id: 't32', title: 'Being Heumann', year: 2026, type: 'Film', platform: 'Apple TV', meta: '', shows: ['cca', 'oscars'], ccaNoms: 1, emmyWinner: false, oscarShortlists: ['Casting'], details: 'CCA 2027: Nominee, Casting & Ensemble.' },
+      { id: 't33', title: 'The Sheep Detectives', year: 2026, type: 'Film', platform: 'Amazon MGM Studios', meta: '', shows: ['cca', 'oscars'], ccaNoms: 1, emmyWinner: false, oscarShortlists: ['VFX'], details: 'CCA 2027: Nominee, Comedy.' },
+      { id: 't34', title: 'Wicker', year: 2026, type: 'Film', platform: 'Black Bear Pictures', meta: '', shows: ['cca', 'oscars'], ccaNoms: 2, emmyWinner: false, oscarShortlists: ['Original Score'], details: 'CCA 2027: 2 noms incl. Costume Design, Hair & Makeup.' },
+      { id: 't35', title: 'Mouse', year: 2026, type: 'Film', platform: 'Independent Film Co.', meta: 'Starring Sophie Okonedo', shows: ['cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 2 noms incl. Supp. Actress (Sophie Okonedo), Young Actress.' },
+      { id: 't36', title: 'The Only Living Pickpocket in New York', year: 2026, type: 'Film', platform: 'Theatrical', meta: 'Starring John Turturro', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Nominee, Actor (John Turturro).' },
+      { id: 't37', title: 'Clarissa', year: 2026, type: 'Film', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Casting'], details: 'Oscars 2027: Shortlisted in Casting.' },
+      { id: 't38', title: 'Wuthering Heights', year: 2026, type: 'Film', platform: 'Warner Bros.', meta: '', shows: ['cca', 'oscars'], ccaNoms: 1, emmyWinner: false, oscarShortlists: ['Original Score', 'Original Song'], details: 'CCA 2027: Costume Design nom; Oscars Song ("House").' },
+      { id: 't39', title: 'The Further Mis-Adventures of Cliff Booth', year: 2026, type: 'Film', platform: 'Netflix', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Cinematography', 'Makeup & Hairstyling', 'Sound'], details: 'Oscars 2027: Shortlisted in 3 categories.' },
+      { id: 't40', title: 'Spider-Man: Brand New Day', year: 2026, type: 'Film', platform: 'Sony', meta: '', shows: ['cca', 'oscars'], ccaNoms: 1, emmyWinner: false, oscarShortlists: ['Sound', 'VFX'], details: 'CCA 2027: Stunt Design nom.' },
+      { id: 't41', title: 'Star Wars: The Mandalorian and Grogu', year: 2026, type: 'Film', platform: 'Disney / Lucasfilm', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['VFX'], details: 'Oscars 2027: Shortlisted in Visual Effects.' },
+      { id: 't42', title: 'The Bride!', year: 2026, type: 'Film', platform: 'Warner Bros.', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Cinematography', 'Makeup & Hairstyling'], details: 'Oscars 2027: Shortlisted in Cinematography, Makeup & Hairstyling.' },
+      { id: 't43', title: 'Werwulf', year: 2026, type: 'Film', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Cinematography', 'Makeup & Hairstyling'], details: 'Oscars 2027: Shortlisted in Cinematography, Makeup & Hairstyling.' },
+      { id: 't44', title: 'The Devil Wears Prada 2', year: 2026, type: 'Film', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Original Song'], details: 'Oscars 2027: Shortlisted in Original Song ("Runway").' },
+      { id: 't45', title: 'The Hunger Games: Sunrise on the Reaping', year: 2026, type: 'Film', platform: 'Lionsgate', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Original Song'], details: 'Oscars 2027: Shortlisted in Original Song ("Draw You Out").' },
+      { id: 't46', title: 'Heart of the Beast', year: 2026, type: 'Film', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['VFX'], details: 'Oscars 2027: Shortlisted in Visual Effects.' },
+      { id: 't47', title: 'Tuner', year: 2026, type: 'Film', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Sound'], details: 'Oscars 2027: Shortlisted in Sound.' },
+      { id: 't48', title: 'Adult Supervision', year: 2026, type: 'Film', platform: 'Theatrical', meta: 'Sweden', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'Oscars 2027: Shortlisted in International Feature.' },
+      { id: 't49', title: "Ben'Imana", year: 2026, type: 'Film', platform: 'Theatrical', meta: 'Rwanda', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'Oscars 2027: Shortlisted in International Feature.' },
+      { id: 't50', title: 'Coward', year: 2026, type: 'Film', platform: 'Theatrical', meta: 'Belgium', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'Oscars 2027: Shortlisted in International Feature.' },
+      { id: 't51', title: 'The Dreamed Adventure', year: 2026, type: 'Film', platform: 'Theatrical', meta: 'Bulgaria', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'Oscars 2027: Shortlisted in International Feature.' },
+      { id: 't52', title: 'Once upon a Time in the Middle East', year: 2026, type: 'Film', platform: 'Theatrical', meta: 'China', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'Oscars 2027: Shortlisted in International Feature.' },
+      { id: 't53', title: 'Rehearsals for a Revolution', year: 2026, type: 'Doc', platform: 'Theatrical', meta: 'UK', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['International Feature', 'Documentary Feature'], details: 'Oscars 2027: Shortlisted in International Feature & Documentary Feature.' },
+      { id: 't54', title: 'Woman Unknown', year: 2026, type: 'Film', platform: 'Theatrical', meta: 'Denmark', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['International Feature'], details: 'Oscars 2027: Shortlisted in International Feature.' },
+      { id: 't55', title: 'Once upon a Time in Harlem', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't56', title: 'A Fox under a Pink Moon', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't57', title: 'American Doctor', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't58', title: 'Ask E. Jean', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't59', title: 'NAZA', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't60', title: 'One in a Million', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't61', title: 'Musk', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't62', title: 'The Bend in the River', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't63', title: 'Birds of War', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+      { id: 't64', title: 'Remake', year: 2026, type: 'Doc', platform: 'Theatrical', meta: '', shows: ['oscars'], ccaNoms: 0, emmyWinner: false, oscarShortlists: ['Documentary Feature'], details: 'Oscars 2027: Shortlisted in Documentary Feature.' },
+
+      // TV MOVIES
+      { id: 't65', title: 'Remarkably Bright Creatures', year: 2026, type: 'TV Movie', platform: 'Netflix', meta: 'Starring Sally Field', shows: ['emmys', 'cca'], ccaNoms: 2, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 WINNER (Outstanding TV Movie + Lead Actress Sally Field); CCA 2027: TV Movie + Actress.' },
+      { id: 't66', title: 'Miss You, Love You', year: 2026, type: 'TV Movie', platform: 'HBO Max', meta: '', shows: ['emmys', 'cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (TV Movie); CCA 2027: Nominee (TV Movie).' },
+      { id: 't67', title: 'Heads of State', year: 2026, type: 'TV Movie', platform: 'Prime Video', meta: '', shows: ['emmys'], ccaNoms: 0, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Outstanding TV Movie).' },
+      { id: 't68', title: 'People We Meet on Vacation', year: 2026, type: 'TV Movie', platform: 'Netflix', meta: '', shows: ['emmys'], ccaNoms: 0, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Outstanding TV Movie).' },
+      { id: 't69', title: "Tom Clancy's Jack Ryan: Ghost War", year: 2026, type: 'TV Movie', platform: 'Prime Video', meta: '', shows: ['emmys'], ccaNoms: 0, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Outstanding TV Movie).' },
+      { id: 't70', title: "Don't Say Good Luck", year: 2026, type: 'TV Movie', platform: 'Netflix', meta: '', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Nominee (TV Movie).' },
+      { id: 't71', title: 'Heartstopper Forever', year: 2026, type: 'TV Movie', platform: 'Netflix', meta: '', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Nominee (TV Movie).' },
+      { id: 't72', title: 'Mayday', year: 2026, type: 'TV Movie', platform: 'Apple TV', meta: '', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Nominee (TV Movie).' },
+      { id: 't73', title: 'Voicemails for Isabelle', year: 2026, type: 'TV Movie', platform: 'Netflix', meta: '', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Nominee (TV Movie).' },
+
+      // SERIES
+      { id: 't74', title: 'The Pitt', year: 2026, type: 'Series', platform: 'HBO Max', meta: 'Drama • Starring Noah Wyle', shows: ['emmys', 'cca'], ccaNoms: 5, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 WINNER (Drama Series + Lead Actor Noah Wyle; 25 noms, 6 wins); CCA 2027: 5 noms.' },
+      { id: 't75', title: "Widow's Bay", year: 2026, type: 'Series', platform: 'Apple TV', meta: 'Comedy • Starring Matthew Rhys', shows: ['emmys', 'cca'], ccaNoms: 3, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 WINNER (Comedy Series, Actor Matthew Rhys, Supp., Writing, Directing; 14 wins); CCA 2027: 3 noms.' },
+      { id: 't76', title: 'DTF St. Louis', year: 2026, type: 'Series', platform: 'HBO Max', meta: 'Limited Series', shows: ['emmys', 'cca'], ccaNoms: 4, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 WINNER (Limited Series + Supp. Actor David Harbour, Supp. Actress Linda Cardellini); CCA 2027: 4 noms.' },
+      { id: 't77', title: 'The Diplomat', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Drama • Starring Keri Russell', shows: ['emmys', 'cca'], ccaNoms: 6, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 WINNER (Supp. Actress Allison Janney); CCA 2027: 6 noms (TV leader!).' },
+      { id: 't78', title: 'East of Eden', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Limited • Starring Florence Pugh', shows: ['cca'], ccaNoms: 6, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 6 noms (TV co-leader!) incl. Limited Series, Actress (Florence Pugh), Actor (Christopher Abbott).' },
+      { id: 't79', title: 'Love Story: John F. Kennedy Jr. & Carolyn Bessette', year: 2026, type: 'Series', platform: 'FX / Hulu', meta: 'Limited Series', shows: ['emmys', 'cca'], ccaNoms: 5, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee; CCA 2027: 5 noms incl. Limited Series.' },
+      { id: 't80', title: 'Pluribus', year: 2026, type: 'Series', platform: 'Apple TV', meta: 'Drama • Rhea Seehorn / Vince Gilligan', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026: 6 wins incl. Lead Actress Rhea Seehorn, Writing Vince Gilligan.' },
+      { id: 't81', title: 'The Gilded Age', year: 2026, type: 'Series', platform: 'HBO Max', meta: 'Drama', shows: ['emmys', 'cca'], ccaNoms: 3, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee; CCA 2027: 3 noms incl. Drama Series, Carrie Coon, Christine Baranski.' },
+      { id: 't82', title: 'Paradise', year: 2026, type: 'Series', platform: 'Hulu', meta: 'Drama • Sterling K. Brown', shows: ['emmys', 'cca'], ccaNoms: 3, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 Guest Actress WINNER (Shailene Woodley); CCA 2027: 3 noms.' },
+      { id: 't83', title: 'A Knight of the Seven Kingdoms', year: 2026, type: 'Series', platform: 'HBO Max', meta: 'Drama', shows: ['emmys', 'cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Drama Series); CCA 2027: Supp. Actor Drama.' },
+      { id: 't84', title: 'Slow Horses', year: 2026, type: 'Series', platform: 'Apple TV', meta: 'Drama', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 Nominee (Drama Series + Directing WINNER Saul Metzstein).' },
+      { id: 't85', title: 'Hacks', year: 2026, type: 'Series', platform: 'HBO Max', meta: 'Comedy • Jean Smart', shows: ['emmys', 'cca'], ccaNoms: 3, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 Lead Actress WINNER (Jean Smart); CCA 2027: Comedy Series, Jean Smart, Hannah Einbinder.' },
+      { id: 't86', title: "Margo's Got Money Troubles", year: 2026, type: 'Series', platform: 'Apple TV', meta: 'Comedy • Elle Fanning', shows: ['emmys', 'cca'], ccaNoms: 4, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee; CCA 2027: 4 noms incl. Elle Fanning, Nick Offerman, Michelle Pfeiffer.' },
+      { id: 't87', title: 'Shrinking', year: 2026, type: 'Series', platform: 'Apple TV', meta: 'Comedy • Jason Segel, Harrison Ford', shows: ['emmys', 'cca'], ccaNoms: 3, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee; CCA 2027: Comedy Series, Actor, Supp. Actor.' },
+      { id: 't88', title: 'The Beast in Me', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Limited • Matthew Rhys', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 Lead Actor WINNER (Matthew Rhys).' },
+      { id: 't89', title: 'Beef', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Limited Series', shows: ['emmys', 'cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee; CCA 2027: Supp. Acting (Charles Melton, Cailee Spaeny).' },
+      { id: 't90', title: 'Bait', year: 2026, type: 'Series', platform: 'Prime Video', meta: 'Limited • Riz Ahmed', shows: ['emmys', 'cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Riz Ahmed); CCA 2027: Limited Series, Actor.' },
+      { id: 't91', title: 'All Her Fault', year: 2026, type: 'Series', platform: 'Peacock', meta: 'Limited • Sarah Snook', shows: ['emmys'], ccaNoms: 0, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Limited Series + Lead Actress Sarah Snook).' },
+      { id: 't92', title: 'The Bear', year: 2026, type: 'Series', platform: 'FX / Hulu', meta: 'Comedy', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 Guest Actor WINNER (Rob Reiner).' },
+      { id: 't93', title: 'Abbott Elementary', year: 2026, type: 'Series', platform: 'ABC', meta: 'Comedy • Quinta Brunson', shows: ['emmys', 'cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Comedy Series); CCA 2027: Actress.' },
+      { id: 't94', title: 'Only Murders in the Building', year: 2026, type: 'Series', platform: 'Hulu', meta: 'Comedy', shows: ['emmys'], ccaNoms: 0, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Comedy Series).' },
+      { id: 't95', title: 'Nobody Wants This', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Comedy', shows: ['emmys', 'cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee; CCA 2027: Supp. Acting.' },
+      { id: 't96', title: 'The Comeback', year: 2026, type: 'Series', platform: 'HBO Max', meta: 'Comedy • Lisa Kudrow', shows: ['emmys', 'cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee; CCA 2027: Comedy Series, Actress (Lisa Kudrow).' },
+      { id: 't97', title: 'Cupertino', year: 2026, type: 'Series', platform: 'CBS', meta: 'Drama', shows: ['cca'], ccaNoms: 3, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 3 noms incl. Drama Series, Mike Colter, Ella Stiller.' },
+      { id: 't98', title: 'Dark Winds', year: 2026, type: 'Series', platform: 'AMC / AMC+', meta: 'Drama', shows: ['cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Drama Series, Supp. Actor (Kiowa Gordon).' },
+      { id: 't99', title: 'Furious', year: 2026, type: 'Series', platform: 'Hulu', meta: 'Drama', shows: ['cca'], ccaNoms: 3, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 3 noms incl. Drama Series, Emmy Rossum, Lola Petticrew.' },
+      { id: 't100', title: 'Lanterns', year: 2026, type: 'Series', platform: 'HBO Max', meta: 'Drama', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Drama Series.' },
+      { id: 't101', title: 'Blade Runner 2099', year: 2026, type: 'Series', platform: 'Prime Video', meta: 'Limited Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Limited Series.' },
+      { id: 't102', title: 'Half Man', year: 2026, type: 'Series', platform: 'HBO Max', meta: 'Limited • Richard Gadd', shows: ['cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Limited Series, Actor (Richard Gadd).' },
+      { id: 't103', title: 'The Murder of JonBenét Ramsey', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Limited Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Limited Series.' },
+      { id: 't104', title: 'The Other Bennet Sister', year: 2026, type: 'Series', platform: 'BritBox', meta: 'Limited Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Limited Series.' },
+      { id: 't105', title: 'Adults', year: 2026, type: 'Series', platform: 'FX / Hulu', meta: 'Comedy', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Comedy Series.' },
+      { id: 't106', title: 'The Fall and Rise of Reggie Dinkins', year: 2026, type: 'Series', platform: 'NBC', meta: 'Comedy • Tracy Morgan', shows: ['cca'], ccaNoms: 4, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 4 noms incl. Comedy Series, Tracy Morgan, Daniel Radcliffe, Erika Alexander.' },
+      { id: 't107', title: 'Ghosts', year: 2026, type: 'Series', platform: 'CBS', meta: 'Comedy', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Comedy Series.' },
+      { id: 't108', title: 'Nocturne', year: 2026, type: 'Series', platform: 'Apple TV', meta: 'Drama', shows: ['cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Actor (Stephen Graham), Actress (Zazie Beetz).' },
+      { id: 't109', title: 'The Testaments', year: 2026, type: 'Series', platform: 'Hulu', meta: 'Drama • Chase Infiniti', shows: ['emmys', 'cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 & CCA 2027: Lead Actress (Chase Infiniti).' },
+      { id: 't110', title: 'The Good Daughter', year: 2026, type: 'Series', platform: 'Peacock', meta: 'Limited Series', shows: ['cca'], ccaNoms: 3, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 3 noms (Meghann Fahy, Rose Byrne, Brendan Gleeson).' },
+      { id: 't111', title: 'Task', year: 2026, type: 'Series', platform: 'HBO', meta: 'Drama', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026: Supp. Actor WINNER (Tom Pelphrey).' },
+      { id: 't112', title: 'Spider-Noir', year: 2026, type: 'Series', platform: 'MGM+ / Prime Video', meta: 'Drama', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026: 6 Creative Arts Emmy wins.' },
+      { id: 't113', title: 'Mr. Scorsese', year: 2026, type: 'Doc', platform: 'Streaming', meta: 'Doc Series', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 WINNER (Documentary or Nonfiction Series).' },
+      { id: 't114', title: 'My Mom Jayne: A Film by Mariska Hargitay', year: 2026, type: 'Doc', platform: 'Streaming', meta: 'Doc Special', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 WINNER (Doc Special + Directing).' },
+      { id: 't115', title: 'The Muppet Show', year: 2026, type: 'Series', platform: 'Disney+', meta: 'Variety Special', shows: ['emmys'], ccaNoms: 0, emmyWinner: true, oscarShortlists: [], details: 'Emmy 2026 WINNER (Variety Special Pre-Recorded).' },
+      { id: 't116', title: 'One Hundred Years of Solitude', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Colombia • Foreign Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Foreign Language Series.' },
+      { id: 't117', title: 'Lupin', year: 2026, type: 'Series', platform: 'Netflix', meta: 'France • Foreign Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Foreign Language Series.' },
+      { id: 't118', title: 'The House of the Spirits', year: 2026, type: 'Series', platform: 'Prime Video', meta: 'Argentina/Chile • Foreign Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Foreign Language Series.' },
+      { id: 't119', title: 'My Sad Dead', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Argentina/Chile • Foreign Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Foreign Language Series.' },
+      { id: 't120', title: 'Teach You a Lesson', year: 2026, type: 'Series', platform: 'Netflix', meta: 'South Korea • Foreign Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Foreign Language Series.' },
+      { id: 't121', title: 'Zorro', year: 2026, type: 'Series', platform: 'MHz Choice', meta: 'France • Foreign Series', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Best Foreign Language Series.' },
+      { id: 't122', title: 'Your Friends & Neighbors', year: 2026, type: 'Series', platform: 'Apple TV', meta: 'Drama', shows: ['emmys'], ccaNoms: 0, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 Nominee (Drama Series).' },
+      { id: 't123', title: 'Running Point', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Comedy', shows: ['cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: 2 noms (Kate Hudson, Drew Tarver).' },
+      { id: 't124', title: 'Ted Lasso', year: 2026, type: 'Series', platform: 'Apple TV', meta: 'Comedy • Jason Sudeikis', shows: ['cca'], ccaNoms: 1, emmyWinner: false, oscarShortlists: [], details: 'CCA 2027: Actor (Jason Sudeikis).' },
+      { id: 't125', title: 'The Four Seasons', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Comedy', shows: ['emmys', 'cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 & CCA 2027: Supp. Acting (Colman Domingo, Kerri Kenney-Silver).' },
+    ];
+
+    // --- STATE ---
+    const STORAGE_KEY = 'awards_tracker_2026_2027_v1';
+    const urlParams = new URLSearchParams(window.location.search);
+    let roomCode = (urlParams.get('room') || localStorage.getItem('awards_room_code') || '').toUpperCase().trim();
+
+    let state = {
+      catalog: [...INITIAL_CATALOG],
+      progress: {
+        me: {},     // { [id]: { watched: bool, rating: 0-5, note: '', fav: bool } }
+        friend: {}, // { [id]: { watched: bool, rating: 0-5, note: '', fav: bool } }
+      },
+      names: { me: 'Me', friend: 'Friend' },
+      dashboardUser: 'me',
+      viewMode: 'grid',
+      filters: { show: 'all', type: 'all', status: 'all', platform: 'all', search: '', sort: 'prominence' }
+    };
+
+    let activeNoteId = null;
+
+    // Load from localStorage
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY + (roomCode ? `_${roomCode}` : ''));
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.progress) state.progress = parsed.progress;
+          if (parsed.names) state.names = parsed.names;
+          if (parsed.customTitles && Array.isArray(parsed.customTitles)) {
+            state.catalog = [...INITIAL_CATALOG, ...parsed.customTitles];
+          }
+        }
+      } catch (e) { console.warn('Local load error:', e); }
+    }
+
+    function saveLocalState() {
+      try {
+        const customTitles = state.catalog.filter(t => t.isCustom);
+        localStorage.setItem(STORAGE_KEY + (roomCode ? `_${roomCode}` : ''), JSON.stringify({
+          progress: state.progress,
+          names: state.names,
+          customTitles
+        }));
+      } catch (e) { console.warn('Local save error:', e); }
+    }
+
+    function getEntry(user, id) {
+      if (!state.progress[user][id]) state.progress[user][id] = { watched: false, rating: 0, note: '', fav: false };
+      return state.progress[user][id];
+    }
+
+    // --- TOAST ---
+    window.showToast = (msg, type = 'info') => {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'gold' ? 'border-gold/50 text-gold' : type === 'teal' ? 'border-teal/50 text-teal' : 'border-ivory/20 text-ivory';
+      el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl bg-surface border ${border} shadow-xl text-xs font-medium`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    };
+
+    // --- RENDER DASHBOARD ---
+    function updateDashboard() {
+      const u = state.dashboardUser;
+      const catalog = state.catalog;
+      const isFilm = t => ['Film', 'Doc', 'Doc Hybrid', 'Animated Film'].includes(t.type);
+      const isSeries = t => ['Series', 'TV Movie'].includes(t.type);
+      const isCross = t => t.shows.length >= 2;
+
+      const total = catalog.length;
+      const watchedTotal = catalog.filter(t => getEntry(u, t.id).watched).length;
+      const films = catalog.filter(isFilm);
+      const filmsWatched = films.filter(t => getEntry(u, t.id).watched).length;
+      const series = catalog.filter(isSeries);
+      const seriesWatched = series.filter(t => getEntry(u, t.id).watched).length;
+      const cross = catalog.filter(isCross);
+      const crossWatched = cross.filter(t => getEntry(u, t.id).watched).length;
+
+      const pct = total ? Math.round((watchedTotal / total) * 100) : 0;
+      const circumference = 213.6;
+      const offset = circumference - (pct / 100) * circumference;
+
+      document.getElementById('progress-ring-circle').style.strokeDashoffset = offset;
+      document.getElementById('progress-ring-circle').style.stroke = u === 'me' ? '#e2b866' : '#45b7c8';
+      document.getElementById('stat-overall-pct').textContent = `${pct}%`;
+      document.getElementById('stat-active-label').textContent = state.names[u];
+      document.getElementById('stat-watched-total').textContent = watchedTotal;
+      document.getElementById('stat-catalog-total').textContent = total;
+      document.getElementById('stat-films-watched').textContent = filmsWatched;
+      document.getElementById('stat-films-total').textContent = films.length;
+      document.getElementById('stat-series-watched').textContent = seriesWatched;
+      document.getElementById('stat-series-total').textContent = series.length;
+      document.getElementById('stat-cross-watched').textContent = crossWatched;
+      document.getElementById('stat-cross-total').textContent = cross.length;
+
+      const meCount = catalog.filter(t => getEntry('me', t.id).watched).length;
+      const frCount = catalog.filter(t => getEntry('friend', t.id).watched).length;
+      document.getElementById('count-me-pill').textContent = meCount;
+      document.getElementById('count-friend-pill').textContent = frCount;
+      document.getElementById('label-me-btn').textContent = state.names.me;
+      document.getElementById('label-friend-btn').textContent = state.names.friend;
+
+      document.getElementById('header-room-code').textContent = roomCode || 'LOCAL';
+    }
+
+    // --- FILTER & SORT ---
+    function getFilteredCatalog() {
+      const { show, type, status, platform, search, sort } = state.filters;
+      const q = search.toLowerCase().trim();
+
+      let list = state.catalog.filter(item => {
+        if (show === 'oscars' && !item.shows.includes('oscars')) return false;
+        if (show === 'cca' && !item.shows.includes('cca')) return false;
+        if (show === 'emmys' && !item.shows.includes('emmys')) return false;
+        if (show === 'crossovers' && item.shows.length < 2) return false;
+        if (show === 'favorites' && !getEntry('me', item.id).fav) return false;
+
+        if (type === 'Film' && item.type !== 'Film') return false;
+        if (type === 'Series' && item.type !== 'Series') return false;
+        if (type === 'TV Movie' && item.type !== 'TV Movie') return false;
+        if (type === 'Doc & Animation' && !['Doc', 'Doc Hybrid', 'Animated Film'].includes(item.type)) return false;
+
+        if (status === 'unwatched' && getEntry('me', item.id).watched) return false;
+        if (status === 'watched' && !getEntry('me', item.id).watched) return false;
+        if (status === 'friend_watched' && !getEntry('friend', item.id).watched) return false;
+        if (status === 'winners' && !item.emmyWinner) return false;
+        if (status === 'shortlisted' && (!item.oscarShortlists || item.oscarShortlists.length === 0)) return false;
+
+        if (platform !== 'all' && !item.platform.toLowerCase().includes(platform.toLowerCase())) return false;
+
+        if (q) {
+          const hay = `${item.title} ${item.platform} ${item.meta} ${item.details}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'title') return a.title.localeCompare(b.title);
+        if (sort === 'unwatched') {
+          const aw = getEntry('me', a.id).watched ? 1 : 0;
+          const bw = getEntry('me', b.id).watched ? 1 : 0;
+          if (aw !== bw) return aw - bw;
+          return (b.ccaNoms + b.shows.length * 3) - (a.ccaNoms + a.shows.length * 3);
+        }
+        if (sort === 'rating') {
+          return (getEntry('me', b.id).rating || 0) - (getEntry('me', a.id).rating || 0);
+        }
+        // Prominence default
+        const scoreA = (a.emmyWinner ? 8 : 0) + (a.shows.length * 4) + a.ccaNoms + (a.oscarShortlists?.length || 0);
+        const scoreB = (b.emmyWinner ? 8 : 0) + (b.shows.length * 4) + b.ccaNoms + (b.oscarShortlists?.length || 0);
+        return scoreB - scoreA;
+      });
+      return list;
+    }
+
+    // --- RENDER CATALOG ---
+    function renderCatalog() {
+      const container = document.getElementById('catalog-container');
+      const empty = document.getElementById('empty-state');
+      const items = getFilteredCatalog();
+
+      document.getElementById('results-count').textContent = `Showing ${items.length} of ${state.catalog.length} titles`;
+      updateDashboard();
+
+      if (items.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      if (state.viewMode === 'grid') {
+        container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4';
+        container.innerHTML = items.map(item => renderCard(item)).join('');
+      } else {
+        container.className = 'flex flex-col gap-2';
+        container.innerHTML = items.map(item => renderListRow(item)).join('');
+      }
+    }
+
+    function renderBadges(item) {
+      let html = '';
+      if (item.emmyWinner) {
+        html += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-teal/20 text-teal border border-teal/35">🏆 Emmy Winner</span>`;
+      } else if (item.shows.includes('emmys')) {
+        html += `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-teal/10 text-teal/90 border border-teal/20">Emmys 2026</span>`;
+      }
+      if (item.shows.includes('cca')) {
+        html += `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-crimson/15 text-crimson border border-crimson/25">${item.ccaNoms > 0 ? item.ccaNoms + ' CCA Noms' : 'CCA 2027'}</span>`;
+      }
+      if (item.shows.includes('oscars')) {
+        const sc = item.oscarShortlists?.length || 0;
+        html += `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-gold/15 text-gold border border-gold/30">${sc > 0 ? `Oscars Shortlist (${sc})` : 'Oscars 2027'}</span>`;
+      }
+      return html;
+    }
+
+    function renderCard(item) {
+      const me = getEntry('me', item.id);
+      const fr = getEntry('friend', item.id);
+      const phRing = item.highlight ? 'ring-1 ring-gold/45 border-gold/40' : '';
+
+      return `
+        <article class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 ${phRing}">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="font-display text-lg font-semibold text-ivory leading-snug ${me.watched ? 'line-through decoration-gold/50 text-ivory/75' : ''}">${item.title}</h3>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-ivory/50 mt-0.5">
+                  <span>${item.year}</span>
+                  <span>•</span>
+                  <span class="text-ivory/70">${item.type}</span>
+                  <span>•</span>
+                  <span>${item.platform}</span>
+                </div>
+                ${item.meta ? `<p class="text-[11px] ${item.highlight ? 'text-gold font-medium' : 'text-ivory/45'} mt-0.5">${item.meta}</p>` : ''}
+              </div>
+              <button onclick="toggleFav('${item.id}')" title="Favorite" class="p-1.5 rounded-lg hover:bg-white/5 text-sm transition ${me.fav ? 'text-crimson' : 'text-ivory/25 hover:text-ivory/60'}">
+                ${me.fav ? '♥' : '♡'}
+              </button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">${renderBadges(item)}</div>
+
+            ${item.oscarShortlists?.length ? `
+              <div class="flex flex-wrap gap-1">
+                ${item.oscarShortlists.slice(0, 4).map(c => `<span class="px-1.5 py-0.5 rounded bg-obsidian text-[9px] text-ivory/60 border border-ivory/10">${c}</span>`).join('')}
+                ${item.oscarShortlists.length > 4 ? `<span class="px-1.5 py-0.5 rounded bg-obsidian text-[9px] text-gold">+${item.oscarShortlists.length - 4} more</span>` : ''}
+              </div>
+            ` : ''}
+
+            <p class="text-[11px] text-ivory/60 leading-relaxed line-clamp-2">${item.details || ''}</p>
+          </div>
+
+          <div class="pt-3 border-t border-ivory/8 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <button onclick="toggleWatch('me', '${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${me.watched ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-ivory/70 border-ivory/15 hover:border-gold/50'}">
+                <span>${me.watched ? '✓' : '○'}</span> ${state.names.me}
+              </button>
+              <button onclick="toggleWatch('friend', '${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${fr.watched ? 'bg-teal text-obsidian border-teal' : 'bg-obsidian text-ivory/60 border-ivory/15 hover:border-teal/50'}">
+                <span>${fr.watched ? '✓' : '○'}</span> ${state.names.friend}
+              </button>
+            </div>
+
+            <button onclick="openNoteModal('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-obsidian hover:bg-surfaceHover border border-ivory/10 text-ivory/75 transition flex items-center gap-1">
+              ${me.rating > 0 ? `<span class="text-gold">★ ${me.rating}</span>` : '<span>☆</span>'}
+              <span>${me.note ? 'Note' : 'Rate'}</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderListRow(item) {
+      const me = getEntry('me', item.id);
+      const fr = getEntry('friend', item.id);
+      return `
+        <div class="card-surface rounded-xl px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+          <div class="flex-1 min-w-[200px]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="toggleFav('${item.id}')" class="text-xs ${me.fav ? 'text-crimson' : 'text-ivory/20 hover:text-ivory/60'}">${me.fav ? '♥' : '♡'}</button>
+              <span class="font-display text-base font-semibold ${me.watched ? 'line-through text-ivory/60' : 'text-ivory'}">${item.title}</span>
+              <span class="text-[11px] text-ivory/45">${item.type} • ${item.platform}</span>
+            </div>
+            <div class="flex flex-wrap gap-1 mt-1 pl-5">${renderBadges(item)}</div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button onclick="openNoteModal('${item.id}')" class="px-2 py-1 rounded-lg text-[11px] bg-obsidian border border-ivory/10 text-ivory/70">
+              ${me.rating > 0 ? `★ ${me.rating}` : 'Rate'}
+            </button>
+            <button onclick="toggleWatch('me', '${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${me.watched ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-ivory/65 border-ivory/15'}">
+              ${me.watched ? '✓' : '○'} ${state.names.me}
+            </button>
+            <button onclick="toggleWatch('friend', '${item.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${fr.watched ? 'bg-teal text-obsidian border-teal' : 'bg-obsidian text-ivory/55 border-ivory/15'}">
+              ${fr.watched ? '✓' : '○'} ${state.names.friend}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- INTERACTIONS ---
+    window.toggleWatch = (user, id) => {
+      const entry = getEntry(user, id);
+      entry.watched = !entry.watched;
+      saveLocalState();
+      renderCatalog();
+    };
+
+    window.toggleFav = (id) => {
+      const entry = getEntry('me', id);
+      entry.fav = !entry.fav;
+      saveLocalState();
+      renderCatalog();
+    };
+
+    window.setDashboardUser = (user) => {
+      state.dashboardUser = user;
+      const btnMe = document.getElementById('view-user-me');
+      const btnFr = document.getElementById('view-user-friend');
+      if (user === 'me') {
+        btnMe.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-gold text-obsidian';
+        btnFr.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-ivory/65 hover:text-ivory';
+      } else {
+        btnFr.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-teal text-obsidian';
+        btnMe.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-ivory/65 hover:text-ivory';
+      }
+      updateDashboard();
+    };
+
+    window.setFilter = (key, val) => {
+      state.filters[key] = val;
+      if (key === 'show') {
+        document.querySelectorAll('.show-tab').forEach(btn => {
+          if (btn.dataset.show === val) {
+            btn.classList.add('bg-ivory', 'text-obsidian');
+          } else {
+            btn.classList.remove('bg-ivory', 'text-obsidian');
+          }
+        });
+      }
+      renderCatalog();
+    };
+
+    window.handleSearch = (val) => {
+      state.filters.search = val;
+      renderCatalog();
+    };
+
+    window.setViewMode = (mode) => {
+      state.viewMode = mode;
+      document.getElementById('btn-view-grid').className = mode === 'grid' ? 'p-1.5 rounded-lg bg-gold text-obsidian transition' : 'p-1.5 rounded-lg text-ivory/50 hover:text-ivory transition';
+      document.getElementById('btn-view-list').className = mode === 'list' ? 'p-1.5 rounded-lg bg-gold text-obsidian transition' : 'p-1.5 rounded-lg text-ivory/50 hover:text-ivory transition';
+      renderCatalog();
+    };
+
+    window.resetFilters = () => {
+      state.filters = { show: 'all', type: 'all', status: 'all', platform: 'all', search: '', sort: 'prominence' };
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-type').value = 'all';
+      document.getElementById('filter-status').value = 'all';
+      document.getElementById('filter-platform').value = 'all';
+      document.getElementById('filter-sort').value = 'prominence';
+      setFilter('show', 'all');
+    };
+
+    // --- MODALS ---
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    window.openNoteModal = (id) => {
+      activeNoteId = id;
+      const item = state.catalog.find(t => t.id === id);
+      const me = getEntry('me', id);
+      const fr = getEntry('friend', id);
+
+      document.getElementById('note-modal-title').textContent = item.title;
+      document.getElementById('note-modal-sub').textContent = `${item.year} • ${item.type} • ${item.platform}`;
+      document.getElementById('note-modal-textarea').value = me.note || '';
+
+      renderStars(me.rating || 0);
+
+      const fp = document.getElementById('friend-note-preview');
+      if (fr.note) {
+        fp.classList.remove('hidden');
+        document.getElementById('friend-note-author').textContent = state.names.friend;
+        document.getElementById('friend-note-text').textContent = fr.note;
+      } else {
+        fp.classList.add('hidden');
+      }
+      document.getElementById('note-modal').classList.remove('hidden');
+    };
+
+    function renderStars(current) {
+      const box = document.getElementById('note-modal-stars');
+      box.innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button type="button" onclick="setModalRating(${n})" class="text-2xl transition ${n <= current ? 'text-gold' : 'text-ivory/20 hover:text-gold/60'}">★</button>
+      `).join('') + `<button type="button" onclick="setModalRating(0)" class="ml-2 text-[11px] text-ivory/40 hover:text-ivory">Clear</button>`;
+    }
+
+    window.setModalRating = (n) => {
+      if (!activeNoteId) return;
+      getEntry('me', activeNoteId).rating = n;
+      renderStars(n);
+    };
+
+    window.saveNoteModal = () => {
+      if (!activeNoteId) return;
+      getEntry('me', activeNoteId).note = document.getElementById('note-modal-textarea').value.trim();
+      saveLocalState();
+      renderCatalog();
+      closeModal('note-modal');
+      showToast('Saved rating & note!', 'gold');
+    };
+
+    // Category Breakdown
+    window.openCategoryModal = () => {
+      document.getElementById('category-modal').classList.remove('hidden');
+      renderCategoryBreakdown('oscars');
+    };
+
+    window.renderCategoryBreakdown = (show) => {
+      const body = document.getElementById('category-breakdown-body');
+      let groups = {};
+
+      if (show === 'oscars') {
+        state.catalog.filter(t => t.oscarShortlists?.length).forEach(t => {
+          t.oscarShortlists.forEach(cat => {
+            if (!groups[cat]) groups[cat] = [];
+            groups[cat].push(t);
+          });
+        });
+      } else if (show === 'cca') {
+        state.catalog.filter(t => t.shows.includes('cca')).forEach(t => {
+          const cat = t.type === 'Film' ? 'Feature Films' : t.type === 'Animated Film' ? 'Animated Feature' : t.type === 'TV Movie' ? 'TV Movies' : 'Series';
+          if (!groups[cat]) groups[cat] = [];
+          groups[cat].push(t);
+        });
+      } else {
+        groups['Emmy 2026 Winners'] = state.catalog.filter(t => t.emmyWinner);
+        groups['Emmy 2026 Nominees'] = state.catalog.filter(t => t.shows.includes('emmys') && !t.emmyWinner);
+      }
+
+      body.innerHTML = Object.entries(groups).map(([cat, list]) => `
+        <details open class="rounded-xl bg-obsidian border border-ivory/10 overflow-hidden">
+          <summary class="px-4 py-3 cursor-pointer font-semibold text-xs text-ivory flex items-center justify-between hover:bg-white/5">
+            <span>${cat}</span>
+            <span class="text-ivory/45">${list.length} titles</span>
+          </summary>
+          <div class="p-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-ivory/5">
+            ${list.map(t => {
+              const watched = getEntry('me', t.id).watched;
+              return `
+                <button onclick="toggleWatch('me', '${t.id}'); renderCategoryBreakdown('${show}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition ${watched ? 'bg-gold/15 border border-gold/40 text-gold' : 'bg-surface border border-ivory/10 text-ivory/80 hover:border-ivory/25'}">
+                  <span class="truncate">${t.title}</span>
+                  <span class="flex-shrink-0 font-bold">${watched ? '✓' : '○'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </details>
+      `).join('');
+    };
+
+    // Custom Title
+    window.openAddTitleModal = () => document.getElementById('add-title-modal').classList.remove('hidden');
+    window.submitCustomTitle = (e) => {
+      e.preventDefault();
+      const title = document.getElementById('custom-title').value.trim();
+      if (!title) return;
+      const shows = [];
+      if (document.getElementById('custom-oscars').checked) shows.push('oscars');
+      if (document.getElementById('custom-cca').checked) shows.push('cca');
+      if (document.getElementById('custom-emmys').checked) shows.push('emmys');
+
+      const newItem = {
+        id: 'custom_' + Date.now(),
+        isCustom: true,
+        title,
+        year: 2026,
+        type: document.getElementById('custom-type').value,
+        platform: document.getElementById('custom-platform').value.trim() || 'TBA',
+        meta: document.getElementById('custom-meta').value.trim(),
+        shows: shows.length ? shows : ['oscars'],
+        ccaNoms: 0,
+        emmyWinner: false,
+        oscarShortlists: [],
+        details: document.getElementById('custom-awards').value.trim() || 'Custom added title'
+      };
+      state.catalog.unshift(newItem);
+      saveLocalState();
+      renderCatalog();
+      closeModal('add-title-modal');
+      e.target.reset();
+      showToast(`Added "${title}" to tracker!`, 'teal');
+    };
+
+    // Share Modal
+    window.openShareModal = () => {
+      document.getElementById('input-name-me').value = state.names.me;
+      document.getElementById('input-name-friend').value = state.names.friend;
+      document.getElementById('input-room-code').value = roomCode;
+      document.getElementById('share-modal').classList.remove('hidden');
+    };
+
+    window.switchShareTab = (tab) => {
+      ['room', 'export', 'vercel'].forEach(t => {
+        document.getElementById(`share-panel-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`tab-share-${t}`).className = t === tab
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-obsidian'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-ivory/70';
+      });
+    };
+
+    window.saveNames = () => {
+      state.names.me = document.getElementById('input-name-me').value.trim() || 'Me';
+      state.names.friend = document.getElementById('input-name-friend').value.trim() || 'Friend';
+      saveLocalState();
+      renderCatalog();
+    };
+
+    window.createNewRoomCode = () => {
+      const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+      document.getElementById('input-room-code').value = code;
+      joinRoomFromInput();
+    };
+
+    window.joinRoomFromInput = () => {
+      const val = document.getElementById('input-room-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+      roomCode = val;
+      localStorage.setItem('awards_room_code', roomCode);
+      const url = new URL(window.location.href);
+      if (roomCode) url.searchParams.set('room', roomCode);
+      else url.searchParams.delete('room');
+      window.history.replaceState({}, '', url);
+      loadLocalState();
+      renderCatalog();
+      showToast(roomCode ? `Switched to room ${roomCode}` : 'Switched to local mode', 'gold');
+    };
+
+    window.copyShareLink = () => {
+      const url = new URL(window.location.href);
+      if (roomCode) url.searchParams.set('room', roomCode);
+      const text = url.toString();
+      const input = document.createElement('input');
+      input.value = text;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      input.remove();
+      showToast('Shareable room link copied!', 'gold');
+    };
+
+    window.copyShareableTextList = () => {
+      const meWatched = state.catalog.filter(t => getEntry('me', t.id).watched).map(t => `✅ ${t.title}`);
+      const txt = `🎬 Awards Tracker 2026–2027 (${state.names.me}: ${meWatched.length}/${state.catalog.length} watched)\n` + meWatched.join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Text summary copied to clipboard!', 'teal');
+    };
+
+    window.exportJSON = () => {
+      const customTitles = state.catalog.filter(t => t.isCustom);
+      const blob = new Blob([JSON.stringify({ progress: state.progress, names: state.names, customTitles }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `awards-tracker-2026-2027-${roomCode || 'backup'}.json`;
+      a.click();
+      showToast('Backup JSON downloaded!', 'gold');
+    };
+
+    window.importJSON = (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.progress) state.progress = data.progress;
+          if (data.names) state.names = data.names;
+          if (data.customTitles) state.catalog = [...INITIAL_CATALOG, ...data.customTitles];
+          saveLocalState();
+          renderCatalog();
+          showToast('Backup imported successfully!', 'teal');
+        } catch {
+          showToast('Invalid JSON backup file.', 'info');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // --- INIT ---
+    loadLocalState();
+    renderCatalog();
+  </script>
+</body>
+</html>
