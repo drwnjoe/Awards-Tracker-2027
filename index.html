@@ -71,20 +71,22 @@
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-40 glass-panel border-b border-ivory/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold/25 to-gold/5 border border-gold/40 flex items-center justify-center text-gold shadow-inner">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold/25 to-gold/5 border border-gold/40 flex items-center justify-center text-gold shadow-inner flex-shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.39 7.36h7.74l-6.26 4.55 2.39 7.36L12 16.72l-6.26 4.55 2.39-7.36-6.26-4.55h7.74L12 2z" />
           </svg>
         </div>
-        <div>
-          <h1 class="font-display text-lg sm:text-xl font-semibold tracking-tight text-ivory leading-none">
+        <div class="min-w-0">
+          <h1 class="font-display text-lg sm:text-xl font-semibold tracking-tight text-ivory leading-none truncate">
             Awards Tracker <span class="text-gold">2026–2027</span>
           </h1>
-          <button type="button" onclick="manualSync()" title="Click to sync now" class="flex items-center gap-2 mt-0.5 text-[11px] text-ivory/55 hover:text-ivory/85 transition text-left">
+          <button type="button" onclick="manualSync()" title="Click to sync now" class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-ivory/55 hover:text-ivory/85 transition text-left">
             <span id="room-badge" class="inline-flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" id="sync-dot"></span>
-              Room: <strong id="header-room-code" class="text-ivory/80 font-mono">LOCAL</strong>
+              <span id="header-group-label" class="text-gold/90 font-medium hidden"></span>
+              <span id="header-room-prefix">Room:</span>
+              <strong id="header-room-code" class="text-ivory/80 font-mono">LOCAL</strong>
             </span>
             <span>•</span>
             <span id="header-sync-status">Saved locally</span>
@@ -92,30 +94,51 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="openCategoryModal()" class="px-3 py-2 rounded-xl text-xs font-medium bg-surface hover:bg-surfaceHover border border-ivory/10 text-ivory/90 transition flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openShareModal('groups')" title="Switch Friend Groups" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-surface hover:bg-surfaceHover border border-ivory/10 text-ivory/90 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-crimson" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span class="hidden md:inline">Groups</span>
+        </button>
+        <button onclick="openCategoryModal()" title="Categories" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-surface hover:bg-surfaceHover border border-ivory/10 text-ivory/90 transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
           </svg>
           <span class="hidden sm:inline">Categories</span>
         </button>
-        <button onclick="openAddTitleModal()" class="px-3 py-2 rounded-xl text-xs font-medium bg-surface hover:bg-surfaceHover border border-ivory/10 text-ivory/90 transition flex items-center gap-1.5">
+        <button onclick="openAddTitleModal()" title="Add Title" class="px-2.5 sm:px-3 py-2 rounded-xl text-xs font-medium bg-surface hover:bg-surfaceHover border border-ivory/10 text-ivory/90 transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-teal" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           <span class="hidden sm:inline">Add Title</span>
         </button>
-        <button onclick="openShareModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold hover:bg-gold/90 text-obsidian transition flex items-center gap-1.5 shadow-lg shadow-gold/15">
+        <button onclick="openShareModal('room')" class="px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold bg-gold hover:bg-gold/90 text-obsidian transition flex items-center gap-1.5 shadow-lg shadow-gold/15">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
-          Share Room
+          Share
         </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-5">
+
+    <!-- First-Time Visitor Identity Banner -->
+    <div id="whoami-banner" class="hidden rounded-2xl p-4 bg-gradient-to-r from-gold/15 via-surface to-teal/10 border border-gold/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-2 min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold text-gold uppercase tracking-wider">Welcome</span>
+          <span id="whoami-banner-title" class="text-xs text-ivory/80 font-medium">Pick who you are on this device:</span>
+        </div>
+        <div id="whoami-banner-members" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button onclick="openAddSelfFromBanner()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal text-obsidian hover:bg-teal/90 transition">+ Add My Name</button>
+        <button onclick="dismissWhoAmI()" title="Dismiss" class="p-1.5 rounded-lg text-ivory/45 hover:text-ivory hover:bg-white/5">✕</button>
+      </div>
+    </div>
 
     <!-- Hero Awards Calendar Banner -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
@@ -165,8 +188,8 @@
       </div>
     </section>
 
-    <!-- Multi-View Dashboard & Progress Ring Strip -->
-    <section class="card-surface rounded-2xl p-4 sm:p-5">
+    <!-- Multi-Member Dashboard & Progress Ring Strip -->
+    <section class="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <!-- Ring & Overall Stats -->
         <div class="flex items-center gap-5 flex-wrap">
@@ -175,44 +198,52 @@
               <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(245,243,238,0.08)" stroke-width="7"></circle>
               <circle id="progress-ring-circle" class="ring-transition" cx="40" cy="40" r="34" fill="none" stroke="#e2b866" stroke-width="7" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"></circle>
             </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="absolute inset-0 flex flex-col items-center justify-center px-1">
               <span id="stat-overall-pct" class="font-display text-lg font-bold text-ivory leading-none">0%</span>
-              <span id="stat-active-label" class="text-[9px] uppercase tracking-wider text-ivory/50 mt-0.5">Me</span>
+              <span id="stat-active-label" class="text-[9px] uppercase tracking-wider text-ivory/55 mt-0.5 truncate max-w-[60px] text-center">Me</span>
             </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
             <div>
-              <p class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Total Watched</p>
+              <p id="stat-label-1" class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Total Watched</p>
               <p class="font-display text-2xl font-semibold text-ivory mt-0.5"><span id="stat-watched-total">0</span><span class="text-sm text-ivory/40 font-sans font-normal">/<span id="stat-catalog-total">125</span></span></p>
             </div>
             <div>
-              <p class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Films & Docs</p>
+              <p id="stat-label-2" class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Films & Docs</p>
               <p class="font-display text-2xl font-semibold text-gold mt-0.5"><span id="stat-films-watched">0</span><span class="text-sm text-ivory/40 font-sans font-normal">/<span id="stat-films-total">0</span></span></p>
             </div>
             <div>
-              <p class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Series & TV</p>
+              <p id="stat-label-3" class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Series & TV</p>
               <p class="font-display text-2xl font-semibold text-teal mt-0.5"><span id="stat-series-watched">0</span><span class="text-sm text-ivory/40 font-sans font-normal">/<span id="stat-series-total">0</span></span></p>
             </div>
             <div>
-              <p class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Crossovers (2+)</p>
+              <p id="stat-label-4" class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Crossovers (2+)</p>
               <p class="font-display text-2xl font-semibold text-crimson mt-0.5"><span id="stat-cross-watched">0</span><span class="text-sm text-ivory/40 font-sans font-normal">/<span id="stat-cross-total">0</span></span></p>
             </div>
           </div>
         </div>
 
-        <!-- Comparison Switcher (Me vs Friend) -->
-        <div class="flex flex-col sm:items-end gap-2">
-          <span class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Dashboard Progress View</span>
-          <div class="inline-flex p-1 rounded-xl bg-obsidian border border-ivory/10">
-            <button id="view-user-me" onclick="setDashboardUser('me')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-gold text-obsidian">
-              <span id="label-me-btn">Me</span> (<span id="count-me-pill">0</span>)
-            </button>
-            <button id="view-user-friend" onclick="setDashboardUser('friend')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-ivory/65 hover:text-ivory">
-              <span id="label-friend-btn">Friend</span> (<span id="count-friend-pill">0</span>)
-            </button>
+        <!-- "Tracking As" Device Identity Picker -->
+        <div class="flex flex-col sm:items-end gap-1.5 flex-shrink-0">
+          <span class="text-[11px] uppercase tracking-wider text-ivory/45 font-medium">Tracking As (This Device)</span>
+          <div class="flex items-center gap-2">
+            <select id="tracking-as-select" onchange="handleTrackingAsChange(this.value)" class="px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs font-semibold text-ivory focus:outline-none focus:border-gold min-w-[160px]"></select>
+            <button onclick="openShareModal('members')" title="Manage Members" class="px-2.5 py-2 rounded-xl bg-obsidian hover:bg-surfaceHover border border-ivory/15 text-xs text-ivory/80 hover:text-gold transition">+ / Edit</button>
           </div>
         </div>
+      </div>
+
+      <!-- Member Switcher & Group View Pills -->
+      <div class="pt-3 border-t border-ivory/8 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[10px] uppercase tracking-wider text-ivory/45 font-semibold">Dashboard Progress View</span>
+          <span class="text-[10px] text-ivory/40" id="group-member-count-label">2 members</span>
+        </div>
+        <div id="dashboard-view-pills" class="flex items-center gap-1.5 overflow-x-auto scrollbar-thin pb-1"></div>
+
+        <!-- Group Leaderboard (Shown in Group View) -->
+        <div id="group-leaderboard-panel" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 pt-1"></div>
       </div>
     </section>
 
@@ -225,7 +256,7 @@
         <button data-show="cca" onclick="setFilter('show', 'cca')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-crimson/25 text-crimson hover:bg-crimson/10">Critics' Choice 2027</button>
         <button data-show="emmys" onclick="setFilter('show', 'emmys')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-teal/25 text-teal hover:bg-teal/10">Emmys 2026</button>
         <button data-show="crossovers" onclick="setFilter('show', 'crossovers')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-ivory/15 text-ivory/85 hover:bg-surfaceHover">★ Crossovers (2+ Shows)</button>
-        <button data-show="favorites" onclick="setFilter('show', 'favorites')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-ivory/15 text-ivory/85 hover:bg-surfaceHover">♥ Favorites</button>
+        <button data-show="favorites" onclick="setFilter('show', 'favorites')" class="show-tab px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-surface border border-ivory/15 text-ivory/85 hover:bg-surfaceHover">♥ My Favorites</button>
       </div>
 
       <!-- Search, Dropdowns, View Toggle -->
@@ -245,14 +276,7 @@
           <option value="Doc & Animation">Docs & Animation</option>
         </select>
 
-        <select id="filter-status" onchange="setFilter('status', this.value)" class="lg:col-span-2 px-3 py-2.5 rounded-xl bg-surface border border-ivory/10 text-xs text-ivory focus:outline-none focus:border-gold/50">
-          <option value="all">All Statuses</option>
-          <option value="unwatched">Unwatched (Me)</option>
-          <option value="watched">Watched (Me)</option>
-          <option value="friend_watched">Watched (Friend)</option>
-          <option value="winners">Emmy Winners Only</option>
-          <option value="shortlisted">Oscar Shortlisted</option>
-        </select>
+        <select id="filter-status" onchange="setFilter('status', this.value)" class="lg:col-span-2 px-3 py-2.5 rounded-xl bg-surface border border-ivory/10 text-xs text-ivory focus:outline-none focus:border-gold/50"></select>
 
         <select id="filter-platform" onchange="setFilter('platform', this.value)" class="lg:col-span-2 px-3 py-2.5 rounded-xl bg-surface border border-ivory/10 text-xs text-ivory focus:outline-none focus:border-gold/50">
           <option value="all">All Platforms/Studios</option>
@@ -277,7 +301,9 @@
             <option value="prominence">Most Noms / Crossovers</option>
             <option value="title">Title A–Z</option>
             <option value="unwatched">Unwatched First</option>
-            <option value="rating">Highest Rating</option>
+            <option value="most_watched">Most Watched (Group)</option>
+            <option value="group_rating">Highest Group Rating</option>
+            <option value="rating">Highest My Rating</option>
           </select>
           <div class="inline-flex p-1 rounded-xl bg-surface border border-ivory/10 flex-shrink-0">
             <button id="btn-view-grid" onclick="setViewMode('grid')" title="Card View" class="p-1.5 rounded-lg bg-gold text-obsidian transition">
@@ -308,60 +334,67 @@
 
   </main>
 
-  <!-- Note & Rating Drawer Modal -->
-  <div id="note-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 border border-gold/25">
+  <!-- Title Group Check-In, Note & Rating Modal -->
+  <div id="note-modal" onclick="if(event.target===this) closeModal('note-modal')" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-lg w-full p-5 space-y-4 border border-gold/25 max-h-[90vh] overflow-y-auto scrollbar-thin">
       <div class="flex items-start justify-between gap-3">
-        <div>
+        <div class="min-w-0">
           <h3 id="note-modal-title" class="font-display text-xl font-semibold text-ivory leading-tight">Title</h3>
           <p id="note-modal-sub" class="text-xs text-ivory/50 mt-0.5"></p>
         </div>
-        <button onclick="closeModal('note-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory hover:bg-white/5">✕</button>
+        <button onclick="closeModal('note-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory hover:bg-white/5 flex-shrink-0">✕</button>
       </div>
 
+      <p id="note-modal-details" class="text-[11px] text-ivory/65 leading-relaxed bg-obsidian/60 p-3 rounded-xl border border-ivory/8"></p>
+
+      <!-- Group Watch Checklist -->
       <div class="space-y-2">
-        <label class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium block">My Rating</label>
-        <div id="note-modal-stars" class="flex items-center gap-1.5"></div>
+        <label class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium block">Who has watched this? (tap to toggle)</label>
+        <div id="note-modal-watchers" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <div class="space-y-1.5">
-        <label class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium block">My Reaction / Notes</label>
+      <div class="space-y-2 pt-2 border-t border-ivory/8">
+        <label class="text-[11px] uppercase tracking-wider font-medium flex items-center gap-1.5">
+          <span id="note-modal-me-dot" class="w-2 h-2 rounded-full bg-gold"></span>
+          <span id="note-modal-me-label" class="text-ivory/75">My Rating & Note</span>
+        </label>
+        <div id="note-modal-stars" class="flex items-center gap-1.5"></div>
         <textarea id="note-modal-textarea" rows="3" placeholder="Write a quick thought, favorite scene, or Oscar prediction..." class="w-full p-3 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory placeholder:text-ivory/35 focus:outline-none focus:border-gold"></textarea>
       </div>
 
-      <div id="friend-note-preview" class="hidden p-3 rounded-xl bg-obsidian/70 border border-teal/20">
-        <p class="text-[10px] uppercase tracking-wider text-teal font-semibold mb-1"><span id="friend-note-author">Friend</span>'s Note</p>
-        <p id="friend-note-text" class="text-xs text-ivory/75 italic"></p>
+      <div id="group-notes-section" class="hidden space-y-2 pt-2 border-t border-ivory/8">
+        <p class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium">Group Ratings & Notes</p>
+        <div id="group-notes-list" class="space-y-2"></div>
       </div>
 
       <div class="flex justify-end gap-2 pt-1">
-        <button onclick="closeModal('note-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-obsidian border border-ivory/10 text-ivory/70 hover:text-ivory">Cancel</button>
-        <button onclick="saveNoteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gold text-obsidian hover:bg-gold/90">Save Note</button>
+        <button onclick="closeModal('note-modal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-obsidian border border-ivory/10 text-ivory/70 hover:text-ivory">Close</button>
+        <button onclick="saveNoteModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gold text-obsidian hover:bg-gold/90">Save Rating & Note</button>
       </div>
     </div>
   </div>
 
   <!-- Category Breakdown Modal -->
-  <div id="category-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="category-modal" onclick="if(event.target===this) closeModal('category-modal')" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-surface rounded-2xl max-w-4xl w-full max-h-[85vh] flex flex-col border border-ivory/15">
       <div class="p-5 border-b border-ivory/10 flex items-center justify-between">
         <div>
           <h3 class="font-display text-xl font-semibold text-ivory">Category Breakdown</h3>
-          <p class="text-xs text-ivory/50">Browse & check off titles directly by award category</p>
+          <p id="category-modal-sub" class="text-xs text-ivory/50">Browse & check off titles directly by award category</p>
         </div>
         <button onclick="closeModal('category-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory hover:bg-white/5">✕</button>
       </div>
       <div class="p-4 border-b border-ivory/10 flex gap-2 overflow-x-auto scrollbar-thin">
-        <button onclick="renderCategoryBreakdown('oscars')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-obsidian">Oscars 2027 Shortlists</button>
-        <button onclick="renderCategoryBreakdown('cca')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-crimson border border-crimson/30">Critics' Choice 2027</button>
-        <button onclick="renderCategoryBreakdown('emmys')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-teal border border-teal/30">Emmys 2026 Winners & Noms</button>
+        <button data-cat="oscars" onclick="renderCategoryBreakdown('oscars')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-obsidian">Oscars 2027 Shortlists</button>
+        <button data-cat="cca" onclick="renderCategoryBreakdown('cca')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-crimson border border-crimson/30">Critics' Choice 2027</button>
+        <button data-cat="emmys" onclick="renderCategoryBreakdown('emmys')" class="cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-teal border border-teal/30">Emmys 2026 Winners & Noms</button>
       </div>
       <div id="category-breakdown-body" class="p-5 overflow-y-auto scrollbar-thin space-y-3 flex-1"></div>
     </div>
   </div>
 
   <!-- Add Custom Title Modal -->
-  <div id="add-title-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="add-title-modal" onclick="if(event.target===this) closeModal('add-title-modal')" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="card-surface rounded-2xl max-w-md w-full p-5 space-y-4 border border-teal/30">
       <div class="flex items-start justify-between">
         <div>
@@ -412,76 +445,126 @@
     </div>
   </div>
 
-  <!-- Share Room & Vercel Guide Modal -->
-  <div id="share-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="card-surface rounded-2xl max-w-lg w-full p-5 space-y-4 border border-gold/25 max-h-[90vh] overflow-y-auto scrollbar-thin">
-      <div class="flex items-start justify-between">
+  <!-- Share Room, Members & Multi-Group Modal -->
+  <div id="share-modal" onclick="if(event.target===this) closeModal('share-modal')" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-surface rounded-2xl max-w-xl w-full p-5 space-y-4 border border-gold/25 max-h-[90vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-start justify-between gap-2">
         <div>
-          <h3 class="font-display text-xl font-semibold text-ivory">Share & Sync</h3>
-          <p class="text-xs text-ivory/50">Track side-by-side with a friend or host your own Vercel link</p>
+          <h3 class="font-display text-xl font-semibold text-ivory">Groups, Members & Sync</h3>
+          <p class="text-xs text-ivory/50">Manage unlimited friends per group and switch between friend groups</p>
         </div>
-        <button onclick="closeModal('share-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory">✕</button>
+        <button onclick="closeModal('share-modal')" class="p-1.5 rounded-lg text-ivory/50 hover:text-ivory flex-shrink-0">✕</button>
       </div>
 
       <!-- Modal Tabs -->
-      <div class="flex gap-2 border-b border-ivory/10 pb-2">
-        <button onclick="switchShareTab('room')" id="tab-share-room" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-obsidian">Share Room</button>
-        <button onclick="switchShareTab('export')" id="tab-share-export" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-ivory/70">Export / Import</button>
-        <button onclick="switchShareTab('vercel')" id="tab-share-vercel" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-ivory/70">Deploy on Vercel</button>
+      <div class="flex gap-1.5 border-b border-ivory/10 pb-2.5 overflow-x-auto scrollbar-thin">
+        <button onclick="switchShareTab('room')" id="tab-share-room" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-gold text-obsidian">Share Room</button>
+        <button onclick="switchShareTab('members')" id="tab-share-members" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-obsidian text-ivory/70">Members</button>
+        <button onclick="switchShareTab('groups')" id="tab-share-groups" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-obsidian text-ivory/70">My Groups</button>
+        <button onclick="switchShareTab('host')" id="tab-share-host" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-obsidian text-ivory/70">Backup / Host</button>
       </div>
 
       <!-- Room Tab -->
       <div id="share-panel-room" class="space-y-4">
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-[11px] text-ivory/60 block mb-1">My Display Name</label>
-            <input id="input-name-me" type="text" value="Me" onchange="saveNames()" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
-          </div>
-          <div>
-            <label class="text-[11px] text-ivory/60 block mb-1">Friend's Display Name</label>
-            <input id="input-name-friend" type="text" value="Friend" onchange="saveNames()" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+        <div class="space-y-1.5">
+          <label class="text-[11px] text-ivory/60 block">Group Name (Optional, synced to everyone in this room)</label>
+          <div class="flex gap-2">
+            <input id="input-group-name" type="text" maxlength="50" placeholder="e.g. College Barkada, Work Movie Club..." class="flex-1 px-3 py-2 rounded-xl bg-obsidian border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+            <button onclick="saveGroupName()" class="px-3.5 py-2 rounded-xl bg-surfaceHover hover:bg-ivory/15 border border-ivory/15 text-xs font-semibold text-ivory">Save</button>
           </div>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-obsidian border border-ivory/10 space-y-2">
-          <div class="flex items-center justify-between">
+        <div class="p-3.5 rounded-xl bg-obsidian border border-ivory/10 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] uppercase tracking-wider text-ivory/50">Active Room Code</span>
-            <button onclick="createNewRoomCode()" class="text-[11px] text-gold hover:underline">Generate New Room</button>
+            <button onclick="openShareModal('groups')" class="text-[11px] text-gold hover:underline">+ Create Separate Group</button>
           </div>
           <div class="flex gap-2">
-            <input id="input-room-code" type="text" maxlength="64" placeholder="Enter room code" class="flex-1 px-3 py-2 rounded-lg bg-surface border border-ivory/15 text-xs font-mono text-ivory uppercase focus:outline-none focus:border-gold" />
+            <input id="input-room-code" type="text" maxlength="64" placeholder="Enter code or paste room link" class="flex-1 px-3 py-2 rounded-lg bg-surface border border-ivory/15 text-xs font-mono text-ivory uppercase focus:outline-none focus:border-gold" />
             <button onclick="joinRoomFromInput()" class="px-3.5 py-2 rounded-lg bg-surfaceHover hover:bg-ivory/15 text-xs font-semibold text-ivory border border-ivory/15">Join</button>
           </div>
-          <button onclick="copyShareLink()" class="w-full mt-1 py-2 rounded-lg bg-gold hover:bg-gold/90 text-obsidian text-xs font-semibold transition">Copy Shareable Room Link</button>
+          <div id="share-current-url-preview" class="hidden text-[10px] font-mono text-ivory/45 bg-surface px-2.5 py-1.5 rounded-lg border border-ivory/8 truncate"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
+            <button onclick="copyShareLink()" class="py-2 rounded-lg bg-gold hover:bg-gold/90 text-obsidian text-xs font-semibold transition">Copy Room Link</button>
+            <button onclick="copyInviteMessage()" class="py-2 rounded-lg bg-teal/20 hover:bg-teal/30 border border-teal/35 text-teal text-xs font-semibold transition">Copy Group Chat Invite</button>
+          </div>
         </div>
         <p class="text-[11px] text-ivory/45 leading-relaxed">
-          Rooms sync automatically across devices through <code class="text-gold">/api/room</code> (Upstash Redis on Vercel), with changes merging safely and refreshing every 15 seconds while the tab is open. Everything is also cached locally as an offline backup.
+          Syncs automatically via <code class="text-gold">/api/room</code> (Upstash Redis on Vercel) with conflict-safe merging every 20 seconds while open, plus instant sync on tab focus or tapping the status badge.
         </p>
       </div>
 
-      <!-- Export / Import Tab -->
-      <div id="share-panel-export" class="hidden space-y-3">
-        <button onclick="copyShareableTextList()" class="w-full py-2.5 rounded-xl bg-surfaceHover hover:bg-ivory/10 border border-ivory/15 text-xs font-semibold text-ivory transition">
-          Copy Shareable Text Summary (for Chat/Discord)
-        </button>
-        <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="exportJSON()" class="py-2.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/30 text-xs font-semibold text-gold transition">Download Backup JSON</button>
-          <label class="py-2.5 rounded-xl bg-teal/15 hover:bg-teal/25 border border-teal/30 text-xs font-semibold text-teal text-center cursor-pointer transition">
-            Import Backup JSON
-            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+      <!-- Members Tab -->
+      <div id="share-panel-members" class="hidden space-y-4">
+        <form onsubmit="handleAddMemberSubmit(event)" class="p-3.5 rounded-xl bg-obsidian border border-ivory/10 space-y-3">
+          <p class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium">Add a Member to This Group</p>
+          <div class="flex gap-2">
+            <input id="add-member-name" type="text" maxlength="28" required placeholder="Friend's name (e.g. Mika, Carlo...)" class="flex-1 px-3 py-2 rounded-lg bg-surface border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-lg bg-teal hover:bg-teal/90 text-obsidian text-xs font-semibold whitespace-nowrap">+ Add</button>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap" id="add-member-color-picker"></div>
+          <label class="inline-flex items-center gap-2 text-[11px] text-ivory/60 cursor-pointer">
+            <input id="add-member-set-active" type="checkbox" class="accent-gold" />
+            Switch this device to track as this new member
           </label>
+        </form>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium">Current Members</span>
+            <span id="members-modal-count" class="text-[11px] text-ivory/40"></span>
+          </div>
+          <div id="members-list-container" class="space-y-2"></div>
         </div>
       </div>
 
-      <!-- Vercel Tab -->
-      <div id="share-panel-vercel" class="hidden space-y-3 text-xs text-ivory/80">
-        <p class="text-ivory/60">Host this tracker with automatic cross-device syncing on your own <strong class="text-ivory">.vercel.app</strong> link:</p>
-        <ol class="space-y-2.5 list-decimal list-inside bg-obsidian p-4 rounded-xl border border-ivory/10">
-          <li>Keep this file as <code class="text-gold bg-surface px-1.5 py-0.5 rounded">index.html</code> alongside <code class="text-gold bg-surface px-1.5 py-0.5 rounded">api/room.js</code> in your GitHub repo.</li>
-          <li>Connect <strong>Upstash for Redis</strong> under your Vercel project's <strong>Storage</strong> tab so <code class="text-gold bg-surface px-1 py-0.5 rounded">KV_REST_API_URL</code> and <code class="text-gold bg-surface px-1 py-0.5 rounded">KV_REST_API_TOKEN</code> are set.</li>
-          <li>Generate a room code in <strong>Share Room</strong> and send the full <code class="text-gold">?room=YOURCODE</code> URL to your friend.</li>
-        </ol>
-        <p class="text-[11px] text-ivory/50">Tip: Open <code class="text-gold">/api/room?id=test-room</code> on your live URL to verify Redis is connected (it should show <code class="text-gold">{"data":null}</code>).</p>
+      <!-- My Groups Tab -->
+      <div id="share-panel-groups" class="hidden space-y-4">
+        <form onsubmit="handleCreateNewGroup(event)" class="p-3.5 rounded-xl bg-obsidian border border-ivory/10 space-y-3">
+          <p class="text-[11px] uppercase tracking-wider text-gold font-medium">Create a New Friend Group</p>
+          <input id="new-group-name" type="text" maxlength="50" required placeholder="Group name (e.g. Barkada, Office Crew, Family...)" class="w-full px-3 py-2 rounded-lg bg-surface border border-ivory/15 text-xs text-ivory focus:border-gold focus:outline-none" />
+          <label id="new-group-copy-wrap" class="flex items-start gap-2 text-[11px] text-ivory/65 cursor-pointer">
+            <input id="new-group-copy-me" type="checkbox" class="accent-gold mt-0.5" />
+            <span>Copy only my own watched progress & name into the new group (other members won't be copied)</span>
+          </label>
+          <button type="submit" class="w-full py-2 rounded-lg bg-gold hover:bg-gold/90 text-obsidian text-xs font-semibold transition">Create Separate Group & Get Link</button>
+        </form>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium">Saved Groups on This Device</span>
+            <span id="saved-groups-count" class="text-[11px] text-ivory/40"></span>
+          </div>
+          <div id="saved-groups-list" class="space-y-2"></div>
+          <p class="text-[10px] text-ivory/40 px-1">Removing a group here only hides it from your browser's shortcut list — the group link stays live in Redis.</p>
+        </div>
+      </div>
+
+      <!-- Backup / Host Tab -->
+      <div id="share-panel-host" class="hidden space-y-4">
+        <div class="space-y-2.5">
+          <p class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium">Share & Backup</p>
+          <button onclick="copyShareableTextList()" class="w-full py-2.5 rounded-xl bg-surfaceHover hover:bg-ivory/10 border border-ivory/15 text-xs font-semibold text-ivory transition">
+            Copy Group Leaderboard & Watched Summary
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="exportJSON()" class="py-2.5 rounded-xl bg-gold/15 hover:bg-gold/25 border border-gold/30 text-xs font-semibold text-gold transition">Download Backup JSON</button>
+            <label class="py-2.5 rounded-xl bg-teal/15 hover:bg-teal/25 border border-teal/30 text-xs font-semibold text-teal text-center cursor-pointer transition">
+              Import Backup JSON
+              <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-xs text-ivory/75 pt-2 border-t border-ivory/10">
+          <p class="text-[11px] uppercase tracking-wider text-ivory/50 font-medium">Vercel + Upstash Hosting</p>
+          <ol class="space-y-2 list-decimal list-inside bg-obsidian p-3.5 rounded-xl border border-ivory/10 text-[11px]">
+            <li>Keep <code class="text-gold">index.html</code> alongside <code class="text-gold">api/room.js</code> in your GitHub repo.</li>
+            <li>Link <strong>Upstash for Redis</strong> under Vercel <strong>Storage</strong> so your env variables are injected.</li>
+            <li>Every friend group uses its own <code class="text-gold">?room=CODE</code> URL with zero extra backend setup.</li>
+          </ol>
+          <p class="text-[10px] text-ivory/45">Note: On Upstash Free (500K commands/month), inactive background tabs automatically pause polling to conserve usage.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -622,13 +705,53 @@
       { id: 't125', title: 'The Four Seasons', year: 2026, type: 'Series', platform: 'Netflix', meta: 'Comedy', shows: ['emmys', 'cca'], ccaNoms: 2, emmyWinner: false, oscarShortlists: [], details: 'Emmy 2026 & CCA 2027: Supp. Acting (Colman Domingo, Kerri Kenney-Silver).' },
     ];
 
-    // --- CONSTANTS & HELPERS ---
+    // --- CONSTANTS & COLOR PALETTE ---
     const STORAGE_KEY = 'awards_tracker_2026_2027_v1';
-    const POLL_INTERVAL_MS = 15000;
+    const SAVED_GROUPS_KEY = 'awards_saved_groups_v1';
+    const POLL_INTERVAL_MS = 20000;
     const PUSH_DEBOUNCE_MS = 250;
 
+    const MEMBER_COLORS = [
+      { key: 'gold', hex: '#e2b866', label: 'Gold' },
+      { key: 'teal', hex: '#45b7c8', label: 'Teal' },
+      { key: 'crimson', hex: '#e05d6f', label: 'Crimson' },
+      { key: 'emerald', hex: '#52c48c', label: 'Emerald' },
+      { key: 'amber', hex: '#f0a452', label: 'Amber' },
+      { key: 'violet', hex: '#a585f5', label: 'Violet' },
+      { key: 'sky', hex: '#60a5fa', label: 'Sky' },
+      { key: 'rose', hex: '#f472b6', label: 'Rose' },
+      { key: 'lime', hex: '#a3d95a', label: 'Lime' },
+      { key: 'coral', hex: '#fb7e64', label: 'Coral' },
+      { key: 'indigo', hex: '#818cf8', label: 'Indigo' },
+      { key: 'cyan', hex: '#2dd4bf', label: 'Cyan' },
+    ];
+
+    function getColorHex(key) {
+      const found = MEMBER_COLORS.find(c => c.key === key);
+      if (found) return found.hex;
+      if (typeof key === 'string' && /^#[0-9a-fA-F]{6}$/.test(key)) return key;
+      return '#e2b866';
+    }
+
+    function hexAlpha(hex, alphaHex) {
+      return `${hex}${alphaHex}`;
+    }
+
     function sanitizeRoomCode(val) {
-      return String(val || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 64);
+      let raw = String(val || '').trim();
+      // Support pasting a full ?room= URL directly
+      if (/^https?:\/\//i.test(raw) || raw.includes('room=')) {
+        try {
+          const parsed = new URL(raw, window.location.origin);
+          const param = parsed.searchParams.get('room');
+          if (param) raw = param;
+        } catch {}
+      }
+      return raw.toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 64);
+    }
+
+    function sanitizeId(id) {
+      return String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
     }
 
     function escapeHtml(value) {
@@ -638,6 +761,16 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function getInitials(name) {
+      const clean = String(name || '').trim();
+      if (!clean) return '?';
+      const parts = clean.split(/\s+/).filter(Boolean);
+      if (parts.length >= 2) {
+        return (Array.from(parts[0])[0] + Array.from(parts[1])[0]).toUpperCase();
+      }
+      return Array.from(parts[0]).slice(0, 2).join('').toUpperCase();
     }
 
     function nextTimestamp(prevTs = 0) {
@@ -658,24 +791,41 @@
       return Math.random().toString(36).substring(2, 2 + len).toUpperCase();
     }
 
+    function generateGroupCode(groupName) {
+      const slug = String(groupName || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 14);
+      const rand = generateCode(6);
+      return slug ? `${slug}-${rand}` : rand;
+    }
+
+    function nextUnusedColorKey(membersList) {
+      const used = new Set(membersList.filter(m => !m.removed).map(m => m.color));
+      const free = MEMBER_COLORS.find(c => !used.has(c.key));
+      return free ? free.key : MEMBER_COLORS[membersList.length % MEMBER_COLORS.length].key;
+    }
+
+    function defaultMembers() {
+      return [
+        { id: 'me', name: 'Me', color: 'gold', order: 0, updatedAt: 0, removed: false },
+        { id: 'friend', name: 'Friend', color: 'teal', order: 1, updatedAt: 0, removed: false }
+      ];
+    }
+
     function hasEntryActivity(e) {
       return !!(e && (e.watched || (Number(e.rating) || 0) > 0 || (e.note || '').trim() || e.fav));
     }
 
-    function hasAnyData(data) {
-      if (!data) return false;
-      const hasProgress = ['me', 'friend'].some(u =>
-        Object.values(data.progress?.[u] || {}).some(hasEntryActivity)
-      );
-      const hasCustom = Array.isArray(data.customTitles) && data.customTitles.length > 0;
-      const hasCustomNames = data.names && (data.names.me !== 'Me' || data.names.friend !== 'Friend');
-      return hasProgress || hasCustom || hasCustomNames;
-    }
-
     function compactProgress(progress) {
-      const clean = { me: {}, friend: {} };
-      ['me', 'friend'].forEach(u => {
-        const src = progress?.[u] || {};
+      const clean = {};
+      if (!progress || typeof progress !== 'object') return clean;
+      Object.keys(progress).forEach(uid => {
+        const safeUid = sanitizeId(uid);
+        if (!safeUid) return;
+        const src = progress[uid];
+        if (!src || typeof src !== 'object') return;
         Object.keys(src).forEach(id => {
           const e = src[id];
           if (!e || typeof e !== 'object') return;
@@ -687,11 +837,98 @@
             updatedAt: Number(e.updatedAt) || 0
           };
           if (hasEntryActivity(normalized) || normalized.updatedAt > 0) {
-            clean[u][id] = normalized;
+            if (!clean[safeUid]) clean[safeUid] = {};
+            clean[safeUid][id] = normalized;
           }
         });
       });
       return clean;
+    }
+
+    function normalizeSnapshot(raw) {
+      const data = raw && typeof raw === 'object' ? raw : {};
+      const progress = compactProgress(data.progress);
+      const groupName = typeof data.groupName === 'string' ? data.groupName.trim().slice(0, 50) : '';
+      const groupNameUpdatedAt = Number(data.groupNameUpdatedAt) || 0;
+
+      const memberMap = new Map();
+      if (Array.isArray(data.members) && data.members.length > 0) {
+        data.members.forEach((m, idx) => {
+          if (!m || !m.id) return;
+          const id = sanitizeId(m.id);
+          if (!id) return;
+          memberMap.set(id, {
+            id,
+            name: String(m.name || 'Member').trim().slice(0, 28) || 'Member',
+            color: m.color || MEMBER_COLORS[idx % MEMBER_COLORS.length].key,
+            order: Number.isFinite(Number(m.order)) ? Number(m.order) : idx,
+            updatedAt: Number(m.updatedAt) || 0,
+            removed: !!m.removed
+          });
+        });
+      } else {
+        // Legacy v1 compatibility (me / friend + names object)
+        const nTs = Number(data.namesUpdatedAt) || 0;
+        const meName = String(data.names?.me || 'Me').trim().slice(0, 28) || 'Me';
+        const frName = String(data.names?.friend || 'Friend').trim().slice(0, 28) || 'Friend';
+        memberMap.set('me', { id: 'me', name: meName, color: 'gold', order: 0, updatedAt: nTs, removed: false });
+        memberMap.set('friend', { id: 'friend', name: frName, color: 'teal', order: 1, updatedAt: nTs, removed: false });
+      }
+
+      // Preserve any orphan member progress keys so no data is ever lost
+      let nextOrd = memberMap.size;
+      Object.keys(progress).forEach(uid => {
+        if (!memberMap.has(uid)) {
+          const defaultLabel = uid === 'me' ? 'Me' : uid === 'friend' ? 'Friend' : 'Member';
+          memberMap.set(uid, {
+            id: uid,
+            name: defaultLabel,
+            color: MEMBER_COLORS[nextOrd % MEMBER_COLORS.length].key,
+            order: nextOrd,
+            updatedAt: 0,
+            removed: false
+          });
+          nextOrd += 1;
+        }
+      });
+
+      const members = Array.from(memberMap.values()).sort((a, b) => (a.order - b.order) || a.id.localeCompare(b.id));
+      if (!members.some(m => !m.removed)) {
+        if (members.length) members[0].removed = false;
+        else members.push(...defaultMembers());
+      }
+
+      const baseIds = new Set(INITIAL_CATALOG.map(t => t.id));
+      const customMap = new Map();
+      (Array.isArray(data.customTitles) ? data.customTitles : []).forEach(item => {
+        if (!item || !item.id || baseIds.has(item.id)) return;
+        const cleanItem = { ...item, isCustom: true, updatedAt: Number(item.updatedAt) || 0 };
+        const existing = customMap.get(cleanItem.id);
+        if (!existing || cleanItem.updatedAt >= existing.updatedAt) {
+          customMap.set(cleanItem.id, cleanItem);
+        }
+      });
+
+      return {
+        version: 2,
+        groupName,
+        groupNameUpdatedAt,
+        members,
+        progress,
+        customTitles: Array.from(customMap.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+      };
+    }
+
+    function hasAnyData(raw) {
+      const snap = normalizeSnapshot(raw);
+      const hasProgress = Object.values(snap.progress).some(userMap =>
+        Object.values(userMap || {}).some(hasEntryActivity)
+      );
+      const hasCustom = snap.customTitles.length > 0;
+      const hasGroup = !!snap.groupName;
+      const hasMemberChanges = snap.members.length !== 2 ||
+        snap.members.some(m => m.removed || m.updatedAt > 0 || (m.id === 'me' && m.name !== 'Me') || (m.id === 'friend' && m.name !== 'Friend'));
+      return hasProgress || hasCustom || hasGroup || hasMemberChanges;
     }
 
     function mergeEntry(localE, remoteE) {
@@ -706,35 +943,68 @@
       return { ...remoteE };
     }
 
-    function mergeSnapshots(localSnap, remoteSnap) {
-      const lp = compactProgress(localSnap.progress);
-      const rp = compactProgress(remoteSnap.progress);
-      const progress = { me: {}, friend: {} };
+    function mergeSnapshots(localRaw, remoteRaw) {
+      const localSnap = normalizeSnapshot(localRaw);
+      const remoteSnap = normalizeSnapshot(remoteRaw);
 
-      ['me', 'friend'].forEach(u => {
-        const ids = new Set([...Object.keys(lp[u]), ...Object.keys(rp[u])]);
+      // Merge members
+      const memberMap = new Map();
+      const allMemberIds = new Set([...localSnap.members.map(m => m.id), ...remoteSnap.members.map(m => m.id)]);
+      allMemberIds.forEach(id => {
+        const lm = localSnap.members.find(m => m.id === id);
+        const rm = remoteSnap.members.find(m => m.id === id);
+        if (lm && !rm) { memberMap.set(id, { ...lm }); return; }
+        if (!lm && rm) { memberMap.set(id, { ...rm }); return; }
+        if (lm.updatedAt !== rm.updatedAt) {
+          memberMap.set(id, lm.updatedAt > rm.updatedAt ? { ...lm } : { ...rm });
+        } else {
+          // Tie-break: preserve non-removed and non-default name
+          const lDef = (id === 'me' && lm.name === 'Me') || (id === 'friend' && lm.name === 'Friend');
+          const rDef = (id === 'me' && rm.name === 'Me') || (id === 'friend' && rm.name === 'Friend');
+          if (!lm.removed && rm.removed) memberMap.set(id, { ...lm });
+          else if (lm.removed && !rm.removed) memberMap.set(id, { ...rm });
+          else if (!lDef && rDef) memberMap.set(id, { ...lm });
+          else memberMap.set(id, { ...rm });
+        }
+      });
+
+      const members = Array.from(memberMap.values()).sort((a, b) => (a.order - b.order) || a.id.localeCompare(b.id));
+      if (!members.some(m => !m.removed) && members.length) {
+        members[0].removed = false;
+      }
+
+      // Merge progress for every member ID
+      const progress = {};
+      const allProgressUsers = new Set([...Object.keys(localSnap.progress), ...Object.keys(remoteSnap.progress)]);
+      allProgressUsers.forEach(uid => {
+        const lp = localSnap.progress[uid] || {};
+        const rp = remoteSnap.progress[uid] || {};
+        const ids = new Set([...Object.keys(lp), ...Object.keys(rp)]);
         ids.forEach(id => {
-          progress[u][id] = mergeEntry(lp[u][id], rp[u][id]);
+          const mergedE = mergeEntry(lp[id], rp[id]);
+          if (hasEntryActivity(mergedE) || mergedE.updatedAt > 0) {
+            if (!progress[uid]) progress[uid] = {};
+            progress[uid][id] = mergedE;
+          }
         });
       });
 
-      const lnTs = Number(localSnap.namesUpdatedAt) || 0;
-      const rnTs = Number(remoteSnap.namesUpdatedAt) || 0;
-      let names;
-      let namesUpdatedAt;
-      if (lnTs !== rnTs) {
-        names = lnTs > rnTs ? { ...localSnap.names } : { ...remoteSnap.names };
-        namesUpdatedAt = Math.max(lnTs, rnTs);
+      // Merge groupName
+      let groupName;
+      let groupNameUpdatedAt;
+      if (localSnap.groupNameUpdatedAt !== remoteSnap.groupNameUpdatedAt) {
+        const pickLocal = localSnap.groupNameUpdatedAt > remoteSnap.groupNameUpdatedAt;
+        groupName = pickLocal ? localSnap.groupName : remoteSnap.groupName;
+        groupNameUpdatedAt = Math.max(localSnap.groupNameUpdatedAt, remoteSnap.groupNameUpdatedAt);
       } else {
-        const lCustom = localSnap.names && (localSnap.names.me !== 'Me' || localSnap.names.friend !== 'Friend');
-        const rCustom = remoteSnap.names && (remoteSnap.names.me !== 'Me' || remoteSnap.names.friend !== 'Friend');
-        names = (lCustom && !rCustom) ? { ...localSnap.names } : { ...(remoteSnap.names || localSnap.names || { me: 'Me', friend: 'Friend' }) };
-        namesUpdatedAt = lnTs;
+        groupName = remoteSnap.groupName || localSnap.groupName;
+        groupNameUpdatedAt = localSnap.groupNameUpdatedAt;
       }
 
+      // Merge customTitles
       const customMap = new Map();
       const baseIds = new Set(INITIAL_CATALOG.map(t => t.id));
-      [...(remoteSnap.customTitles || []), ...(localSnap.customTitles || [])].forEach(item => {
+      [...remoteSnap.customTitles, ...localSnap.customTitles].forEach(item => {
         if (!item || !item.id || baseIds.has(item.id)) return;
         const cleanItem = { ...item, isCustom: true, updatedAt: Number(item.updatedAt) || 0 };
         const existing = customMap.get(cleanItem.id);
@@ -745,43 +1015,78 @@
       const customTitles = Array.from(customMap.values()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
       return {
+        version: 2,
+        groupName,
+        groupNameUpdatedAt,
+        members,
         progress,
-        names: {
-          me: (names?.me || 'Me').trim() || 'Me',
-          friend: (names?.friend || 'Friend').trim() || 'Friend'
-        },
-        namesUpdatedAt,
         customTitles
       };
     }
 
-    function snapshotFingerprint(snap) {
-      const sortObj = (obj) => {
-        const out = {};
-        Object.keys(obj || {}).sort().forEach(k => {
-          const e = obj[k];
-          out[k] = {
+    function snapshotFingerprint(raw) {
+      const snap = normalizeSnapshot(raw);
+      const sortedProgress = {};
+      Object.keys(snap.progress).sort().forEach(uid => {
+        const userObj = {};
+        Object.keys(snap.progress[uid]).sort().forEach(tid => {
+          const e = snap.progress[uid][tid];
+          userObj[tid] = {
             watched: !!e.watched,
             rating: Number(e.rating) || 0,
-            note: typeof e.note === 'string' ? e.note : '',
+            note: e.note || '',
             fav: !!e.fav,
             updatedAt: Number(e.updatedAt) || 0
           };
         });
-        return out;
-      };
-      return JSON.stringify({
-        me: sortObj(snap.progress?.me),
-        friend: sortObj(snap.progress?.friend),
-        names: {
-          me: (snap.names?.me || 'Me').trim() || 'Me',
-          friend: (snap.names?.friend || 'Friend').trim() || 'Friend'
-        },
-        namesUpdatedAt: Number(snap.namesUpdatedAt) || 0,
-        customTitles: [...(snap.customTitles || [])]
-          .filter(t => t && t.id)
-          .sort((a, b) => String(a.id).localeCompare(String(b.id)))
+        sortedProgress[uid] = userObj;
       });
+      return JSON.stringify({
+        groupName: snap.groupName,
+        groupNameUpdatedAt: snap.groupNameUpdatedAt,
+        members: [...snap.members].sort((a, b) => a.id.localeCompare(b.id)).map(m => ({
+          id: m.id,
+          name: m.name,
+          color: m.color,
+          order: m.order,
+          updatedAt: m.updatedAt,
+          removed: !!m.removed
+        })),
+        progress: sortedProgress,
+        customTitles: [...snap.customTitles].sort((a, b) => String(a.id).localeCompare(String(b.id)))
+      });
+    }
+
+    // --- SAVED GROUPS LIST (LOCAL BROWSER SHORTCUTS) ---
+    function loadSavedGroups() {
+      try {
+        const raw = localStorage.getItem(SAVED_GROUPS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSavedGroups(list) {
+      try {
+        localStorage.setItem(SAVED_GROUPS_KEY, JSON.stringify(list));
+      } catch {}
+    }
+
+    function recordSavedGroup(code, groupName = '') {
+      const cleanCode = sanitizeRoomCode(code);
+      if (!cleanCode) return;
+      const list = loadSavedGroups();
+      const idx = list.findIndex(g => g.code === cleanCode);
+      const entry = {
+        code: cleanCode,
+        groupName: (groupName || (idx >= 0 ? list[idx].groupName : '') || '').trim(),
+        lastOpened: Date.now()
+      };
+      if (idx >= 0) list.splice(idx, 1);
+      list.unshift(entry);
+      saveSavedGroups(list.slice(0, 50));
     }
 
     // --- STATE ---
@@ -794,16 +1099,20 @@
 
     let state = {
       catalog: [...INITIAL_CATALOG],
-      progress: { me: {}, friend: {} },
-      names: { me: 'Me', friend: 'Friend' },
-      namesUpdatedAt: 0,
-      dashboardUser: 'me',
+      groupName: '',
+      groupNameUpdatedAt: 0,
+      members: defaultMembers(),
+      progress: {},
+      activeUserId: 'me',
+      dashboardView: 'group', // 'group' or memberId
       viewMode: 'grid',
       filters: { show: 'all', type: 'all', status: 'all', platform: 'all', search: '', sort: 'prominence' }
     };
 
     let activeNoteId = null;
     let modalRating = 0;
+    let selectedAddColor = 'emerald';
+    let currentCategoryShow = 'oscars';
 
     // Sync state
     let roomEpoch = 0;
@@ -813,37 +1122,103 @@
     let pushQueued = false;
     let hasUnsavedChanges = false;
 
+    function getActiveMembers() {
+      return state.members.filter(m => !m.removed).sort((a, b) => (a.order - b.order) || a.id.localeCompare(b.id));
+    }
+
+    function getMemberById(id) {
+      return state.members.find(m => m.id === id && !m.removed) || null;
+    }
+
+    function ensureValidActiveUser() {
+      const active = getActiveMembers();
+      if (!active.some(m => m.id === state.activeUserId)) {
+        state.activeUserId = active[0].id;
+      }
+      if (state.dashboardView !== 'group' && !active.some(m => m.id === state.dashboardView)) {
+        state.dashboardView = active.length > 2 ? 'group' : state.activeUserId;
+      }
+    }
+
+    function getStoredActiveUserKey(code) {
+      return `awards_active_user_${code || 'LOCAL'}`;
+    }
+
+    function getWhoAmIDismissedKey(code) {
+      return `awards_whoami_dismissed_${code || 'LOCAL'}`;
+    }
+
+    function loadActiveUserPreference(hadLocalCache) {
+      const stored = sanitizeId(localStorage.getItem(getStoredActiveUserKey(roomCode)));
+      const active = getActiveMembers();
+      if (stored && active.some(m => m.id === stored)) {
+        state.activeUserId = stored;
+        state.dashboardView = active.length > 2 ? 'group' : stored;
+        return;
+      }
+      // Returning v1 user already has local cache -> silently select first active member
+      if (hadLocalCache) {
+        state.activeUserId = active[0].id;
+        state.dashboardView = active.length > 2 ? 'group' : active[0].id;
+      } else {
+        state.activeUserId = active[0].id;
+        state.dashboardView = active.length > 2 ? 'group' : active[0].id;
+      }
+    }
+
+    function saveActiveUserPreference(uid) {
+      try {
+        localStorage.setItem(getStoredActiveUserKey(roomCode), uid);
+      } catch {}
+    }
+
+    function shouldShowWhoAmIBanner() {
+      if (!roomCode) return false;
+      if (localStorage.getItem(getStoredActiveUserKey(roomCode))) return false;
+      if (localStorage.getItem(getWhoAmIDismissedKey(roomCode))) return false;
+      return true;
+    }
+
     function resetStateToEmpty() {
       state.catalog = [...INITIAL_CATALOG];
-      state.progress = { me: {}, friend: {} };
-      state.names = { me: 'Me', friend: 'Friend' };
-      state.namesUpdatedAt = 0;
+      state.groupName = '';
+      state.groupNameUpdatedAt = 0;
+      state.members = defaultMembers();
+      state.progress = {};
+      state.activeUserId = 'me';
+      state.dashboardView = 'group';
     }
 
     function buildSnapshot() {
+      const meM = state.members.find(m => m.id === 'me');
+      const frM = state.members.find(m => m.id === 'friend');
       return {
+        version: 2,
+        groupName: state.groupName || '',
+        groupNameUpdatedAt: Number(state.groupNameUpdatedAt) || 0,
+        members: state.members.map(m => ({ ...m })),
         progress: compactProgress(state.progress),
+        // Legacy v1 mirror for readability in Redis data browser
         names: {
-          me: (state.names?.me || 'Me').trim() || 'Me',
-          friend: (state.names?.friend || 'Friend').trim() || 'Friend'
+          me: meM ? meM.name : 'Me',
+          friend: frM ? frM.name : 'Friend'
         },
-        namesUpdatedAt: Number(state.namesUpdatedAt) || 0,
+        namesUpdatedAt: Math.max(meM?.updatedAt || 0, frM?.updatedAt || 0),
         customTitles: state.catalog.filter(t => t.isCustom)
       };
     }
 
-    function applySnapshot(snap) {
-      state.progress = compactProgress(snap.progress);
-      state.names = {
-        me: (snap.names?.me || 'Me').trim() || 'Me',
-        friend: (snap.names?.friend || 'Friend').trim() || 'Friend'
-      };
-      state.namesUpdatedAt = Number(snap.namesUpdatedAt) || 0;
+    function applySnapshot(raw) {
+      const snap = normalizeSnapshot(raw);
+      state.groupName = snap.groupName;
+      state.groupNameUpdatedAt = snap.groupNameUpdatedAt;
+      state.members = snap.members;
+      state.progress = snap.progress;
       const baseIds = new Set(INITIAL_CATALOG.map(t => t.id));
-      const custom = (Array.isArray(snap.customTitles) ? snap.customTitles : [])
-        .filter(t => t && t.id && !baseIds.has(t.id))
-        .map(t => ({ ...t, isCustom: true }));
+      const custom = snap.customTitles.filter(t => t && t.id && !baseIds.has(t.id));
       state.catalog = [...custom, ...INITIAL_CATALOG];
+      ensureValidActiveUser();
+      if (roomCode) recordSavedGroup(roomCode, state.groupName);
     }
 
     function setSyncStatus(mode, text) {
@@ -860,13 +1235,11 @@
       dot.className = dotClasses[mode] || dotClasses.local;
     }
 
-    // Load / save localStorage
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY + (roomCode ? `_${roomCode}` : ''));
         if (raw) {
-          const parsed = JSON.parse(raw);
-          applySnapshot(parsed);
+          applySnapshot(JSON.parse(raw));
           return true;
         }
       } catch (e) {
@@ -886,18 +1259,34 @@
       }
     }
 
-    // Read-only lookup (never pollutes state.progress with blank entries)
-    function getEntry(user, id) {
-      return state.progress[user]?.[id] || { watched: false, rating: 0, note: '', fav: false, updatedAt: 0 };
+    function getEntry(userId, id) {
+      return state.progress[userId]?.[id] || { watched: false, rating: 0, note: '', fav: false, updatedAt: 0 };
     }
 
-    // Write helper for mutations
-    function ensureEntry(user, id) {
-      if (!state.progress[user]) state.progress[user] = {};
-      if (!state.progress[user][id]) {
-        state.progress[user][id] = { watched: false, rating: 0, note: '', fav: false, updatedAt: 0 };
+    function ensureEntry(userId, id) {
+      if (!state.progress[userId]) state.progress[userId] = {};
+      if (!state.progress[userId][id]) {
+        state.progress[userId][id] = { watched: false, rating: 0, note: '', fav: false, updatedAt: 0 };
       }
-      return state.progress[user][id];
+      return state.progress[userId][id];
+    }
+
+    function getWatchStatsForTitle(titleId) {
+      const members = getActiveMembers();
+      const watchedMembers = members.filter(m => getEntry(m.id, titleId).watched);
+      const ratings = members
+        .map(m => Number(getEntry(m.id, titleId).rating) || 0)
+        .filter(r => r > 0);
+      const avgRating = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length) : 0;
+      const notesCount = members.filter(m => (getEntry(m.id, titleId).note || '').trim().length > 0).length;
+      return {
+        totalMembers: members.length,
+        watchedMembers,
+        watchedCount: watchedMembers.length,
+        avgRating,
+        ratingsCount: ratings.length,
+        notesCount
+      };
     }
 
     // --- CLOUD SYNC (/api/room) ---
@@ -916,6 +1305,18 @@
         pushTimer = null;
         pushRoomNow();
       }, delay);
+    }
+
+    function refreshOpenModalsIfIdle() {
+      const shareOpen = !document.getElementById('share-modal').classList.contains('hidden');
+      const activeTag = document.activeElement?.tagName || '';
+      if (shareOpen && !['INPUT', 'TEXTAREA'].includes(activeTag)) {
+        renderMembersTab();
+        renderSavedGroups();
+      }
+      if (activeNoteId && !document.getElementById('note-modal').classList.contains('hidden')) {
+        renderNoteModalGroupSection(activeNoteId);
+      }
     }
 
     async function pullRoom(targetRoom, opts = {}) {
@@ -946,7 +1347,10 @@
             applySnapshot(merged);
             saveLocalState();
             renderCatalog();
-            if (opts.toastOnUpdate) showToast('Updated with latest room progress!', 'teal');
+            refreshOpenModalsIfIdle();
+            if (opts.toastOnUpdate) showToast('Updated with latest group progress!', 'teal');
+          } else {
+            recordSavedGroup(targetRoom, state.groupName);
           }
 
           if (remoteNeedsUpdate && !inFlightPush) {
@@ -991,7 +1395,6 @@
           loops += 1;
           pushQueued = false;
 
-          // 1) GET latest remote snapshot so simultaneous edits on two devices merge cleanly
           const getRes = await fetch(`/api/room?id=${encodeURIComponent(reqRoom)}`, {
             method: 'GET',
             cache: 'no-store'
@@ -1004,22 +1407,28 @@
 
           const remoteData = getJson && getJson.data ? getJson.data : null;
           const latestLocal = buildSnapshot();
-          const merged = remoteData ? mergeSnapshots(latestLocal, remoteData) : latestLocal;
+          const merged = remoteData ? mergeSnapshots(latestLocal, remoteData) : normalizeSnapshot(latestLocal);
 
           if (snapshotFingerprint(merged) !== snapshotFingerprint(latestLocal)) {
             applySnapshot(merged);
             saveLocalState();
             renderCatalog();
+            refreshOpenModalsIfIdle();
           }
 
-          // 2) POST merged state to Redis
+          const meM = merged.members.find(m => m.id === 'me');
+          const frM = merged.members.find(m => m.id === 'friend');
+          const payloadToSave = {
+            ...merged,
+            names: { me: meM ? meM.name : 'Me', friend: frM ? frM.name : 'Friend' },
+            namesUpdatedAt: Math.max(meM?.updatedAt || 0, frM?.updatedAt || 0),
+            updatedAt: Date.now()
+          };
+
           const postRes = await fetch(`/api/room?id=${encodeURIComponent(reqRoom)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              ...merged,
-              updatedAt: Date.now()
-            })
+            body: JSON.stringify(payloadToSave)
           });
           if (reqEpoch !== roomEpoch) return;
           if (!postRes.ok) throw new Error(`POST HTTP ${postRes.status}`);
@@ -1031,7 +1440,6 @@
             return;
           }
         }
-        // Still had queued edits after max retries in this cycle
         hasUnsavedChanges = true;
         schedulePush(1500);
       } catch (err) {
@@ -1051,11 +1459,8 @@
       if (!roomCode) return;
       pollTimer = setInterval(() => {
         if (document.hidden || !roomCode || inFlightPush) return;
-        if (hasUnsavedChanges) {
-          pushRoomNow();
-        } else {
-          pullRoom(roomCode);
-        }
+        if (hasUnsavedChanges) pushRoomNow();
+        else pullRoom(roomCode);
       }, POLL_INTERVAL_MS);
     }
 
@@ -1068,8 +1473,8 @@
 
     window.manualSync = async () => {
       if (!roomCode) {
-        openShareModal();
-        showToast('Create or enter a room code to sync across devices', 'gold');
+        openShareModal('groups');
+        showToast('Create or join a group room to sync across devices', 'gold');
         return;
       }
       if (hasUnsavedChanges) {
@@ -1100,6 +1505,12 @@
       else pullRoom(roomCode, { showSyncing: true });
     });
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['note-modal', 'category-modal', 'add-title-modal', 'share-modal'].forEach(id => closeModal(id));
+      }
+    });
+
     // --- TOAST ---
     window.showToast = (msg, type = 'info') => {
       const container = document.getElementById('toast-container');
@@ -1108,7 +1519,7 @@
       el.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl bg-surface border ${border} shadow-xl text-xs font-medium`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
+      setTimeout(() => el.remove(), 2900);
     };
 
     // --- CLIPBOARD HELPER ---
@@ -1132,72 +1543,290 @@
       showToast(successMsg, tone);
     }
 
+    // --- WHO AM I BANNER ---
+    function renderWhoAmIBanner() {
+      const banner = document.getElementById('whoami-banner');
+      if (!shouldShowWhoAmIBanner()) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const members = getActiveMembers();
+      document.getElementById('whoami-banner-title').textContent = state.groupName
+        ? `Joined "${state.groupName}" — pick your name on this device:`
+        : 'Pick your name on this device:';
+      document.getElementById('whoami-banner-members').innerHTML = members.map(m => {
+        const hex = getColorHex(m.color);
+        return `
+          <button onclick="claimMemberOnDevice('${sanitizeId(m.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 hover:opacity-90" style="background:${hexAlpha(hex, '22')}; border-color:${hexAlpha(hex, '66')}; color:${hex}">
+            <span class="w-2 h-2 rounded-full" style="background:${hex}"></span>
+            ${escapeHtml(m.name)}
+          </button>
+        `;
+      }).join('');
+      banner.classList.remove('hidden');
+    }
+
+    window.claimMemberOnDevice = (uid) => {
+      if (!getMemberById(uid)) return;
+      state.activeUserId = uid;
+      saveActiveUserPreference(uid);
+      localStorage.setItem(getWhoAmIDismissedKey(roomCode), '1');
+      renderWhoAmIBanner();
+      renderCatalog();
+      const m = getMemberById(uid);
+      showToast(`Tracking as ${m.name} on this device!`, 'teal');
+    };
+
+    window.dismissWhoAmI = () => {
+      localStorage.setItem(getWhoAmIDismissedKey(roomCode), '1');
+      document.getElementById('whoami-banner').classList.add('hidden');
+    };
+
+    window.openAddSelfFromBanner = () => {
+      localStorage.setItem(getWhoAmIDismissedKey(roomCode), '1');
+      document.getElementById('whoami-banner').classList.add('hidden');
+      openShareModal('members');
+      document.getElementById('add-member-set-active').checked = true;
+      setTimeout(() => document.getElementById('add-member-name').focus(), 80);
+    };
+
+    // --- SYNC SELECT DROPDOWNS ---
+    function syncTrackingAsDropdown() {
+      const sel = document.getElementById('tracking-as-select');
+      const members = getActiveMembers();
+      sel.innerHTML = members.map(m =>
+        `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`
+      ).join('') + `<option value="__add__">+ Add Member…</option>`;
+      sel.value = state.activeUserId;
+    }
+
+    window.handleTrackingAsChange = (val) => {
+      if (val === '__add__') {
+        document.getElementById('tracking-as-select').value = state.activeUserId;
+        openShareModal('members');
+        document.getElementById('add-member-set-active').checked = true;
+        setTimeout(() => document.getElementById('add-member-name').focus(), 80);
+        return;
+      }
+      if (!getMemberById(val)) return;
+      state.activeUserId = val;
+      saveActiveUserPreference(val);
+      localStorage.setItem(getWhoAmIDismissedKey(roomCode), '1');
+      renderWhoAmIBanner();
+      renderCatalog();
+    };
+
+    function syncStatusFilterOptions() {
+      const sel = document.getElementById('filter-status');
+      const activeUser = getMemberById(state.activeUserId) || getActiveMembers()[0];
+      const members = getActiveMembers();
+
+      if (state.filters.status.startsWith('member:')) {
+        const targetId = state.filters.status.slice(7);
+        if (!getMemberById(targetId)) state.filters.status = 'all';
+      }
+
+      const memberOpts = members.map(m =>
+        `<option value="member:${escapeHtml(m.id)}">Watched by ${escapeHtml(m.name)}</option>`
+      ).join('');
+
+      sel.innerHTML = `
+        <option value="all">All Statuses</option>
+        <option value="unwatched">Unwatched (${escapeHtml(activeUser.name)})</option>
+        <option value="watched">Watched (${escapeHtml(activeUser.name)})</option>
+        <option value="unwatched_all">Unwatched by Everyone</option>
+        <option value="watched_all">Watched by Everyone</option>
+        <option value="any_friend">Watched by Any Friend</option>
+        <option value="watched_2plus">Watched by 2+ Members</option>
+        <option value="winners">Emmy Winners Only</option>
+        <option value="shortlisted">Oscar Shortlisted</option>
+        <optgroup label="Filter by Specific Member">${memberOpts}</optgroup>
+      `;
+      sel.value = state.filters.status;
+    }
+
     // --- RENDER DASHBOARD ---
     function updateDashboard() {
-      const u = state.dashboardUser;
+      ensureValidActiveUser();
       const catalog = state.catalog;
+      const members = getActiveMembers();
       const isFilm = t => ['Film', 'Doc', 'Doc Hybrid', 'Animated Film'].includes(t.type);
       const isSeries = t => ['Series', 'TV Movie'].includes(t.type);
       const isCross = t => t.shows.length >= 2;
-
       const total = catalog.length;
-      const watchedTotal = catalog.filter(t => getEntry(u, t.id).watched).length;
-      const films = catalog.filter(isFilm);
-      const filmsWatched = films.filter(t => getEntry(u, t.id).watched).length;
-      const series = catalog.filter(isSeries);
-      const seriesWatched = series.filter(t => getEntry(u, t.id).watched).length;
-      const cross = catalog.filter(isCross);
-      const crossWatched = cross.filter(t => getEntry(u, t.id).watched).length;
 
-      const pct = total ? Math.round((watchedTotal / total) * 100) : 0;
+      const memberStats = members.map(m => {
+        const watched = catalog.filter(t => getEntry(m.id, t.id).watched).length;
+        return {
+          member: m,
+          watched,
+          pct: total ? Math.round((watched / total) * 100) : 0
+        };
+      });
+
       const circumference = 213.6;
-      const offset = circumference - (pct / 100) * circumference;
 
-      document.getElementById('progress-ring-circle').style.strokeDashoffset = offset;
-      document.getElementById('progress-ring-circle').style.stroke = u === 'me' ? '#e2b866' : '#45b7c8';
-      document.getElementById('stat-overall-pct').textContent = `${pct}%`;
-      document.getElementById('stat-active-label').textContent = state.names[u];
-      document.getElementById('stat-watched-total').textContent = watchedTotal;
-      document.getElementById('stat-catalog-total').textContent = total;
-      document.getElementById('stat-films-watched').textContent = filmsWatched;
-      document.getElementById('stat-films-total').textContent = films.length;
-      document.getElementById('stat-series-watched').textContent = seriesWatched;
-      document.getElementById('stat-series-total').textContent = series.length;
-      document.getElementById('stat-cross-watched').textContent = crossWatched;
-      document.getElementById('stat-cross-total').textContent = cross.length;
+      if (state.dashboardView === 'group') {
+        const avgWatched = memberStats.length
+          ? Math.round(memberStats.reduce((sum, s) => sum + s.watched, 0) / memberStats.length)
+          : 0;
+        const avgPct = total && memberStats.length
+          ? Math.round(memberStats.reduce((sum, s) => sum + s.pct, 0) / memberStats.length)
+          : 0;
+        const seenByAll = catalog.filter(t => members.every(m => getEntry(m.id, t.id).watched)).length;
+        const unseenByAll = catalog.filter(t => members.every(m => !getEntry(m.id, t.id).watched)).length;
+        const anyWatched = catalog.filter(t => members.some(m => getEntry(m.id, t.id).watched)).length;
 
-      const meCount = catalog.filter(t => getEntry('me', t.id).watched).length;
-      const frCount = catalog.filter(t => getEntry('friend', t.id).watched).length;
-      document.getElementById('count-me-pill').textContent = meCount;
-      document.getElementById('count-friend-pill').textContent = frCount;
-      document.getElementById('label-me-btn').textContent = state.names.me;
-      document.getElementById('label-friend-btn').textContent = state.names.friend;
+        document.getElementById('progress-ring-circle').style.strokeDashoffset = circumference - (avgPct / 100) * circumference;
+        document.getElementById('progress-ring-circle').style.stroke = '#e2b866';
+        document.getElementById('stat-overall-pct').textContent = `${avgPct}%`;
+        document.getElementById('stat-active-label').textContent = 'Group Avg';
 
+        document.getElementById('stat-label-1').textContent = 'Avg Watched';
+        document.getElementById('stat-watched-total').textContent = avgWatched;
+        document.getElementById('stat-catalog-total').textContent = total;
+
+        document.getElementById('stat-label-2').textContent = 'Seen by All';
+        document.getElementById('stat-films-watched').textContent = seenByAll;
+        document.getElementById('stat-films-total').textContent = total;
+
+        document.getElementById('stat-label-3').textContent = 'Seen by 1+';
+        document.getElementById('stat-series-watched').textContent = anyWatched;
+        document.getElementById('stat-series-total').textContent = total;
+
+        document.getElementById('stat-label-4').textContent = 'Unseen by All';
+        document.getElementById('stat-cross-watched').textContent = unseenByAll;
+        document.getElementById('stat-cross-total').textContent = total;
+
+        // Render ranked leaderboard
+        const lb = document.getElementById('group-leaderboard-panel');
+        const ranked = [...memberStats].sort((a, b) => b.watched - a.watched || a.member.name.localeCompare(b.member.name));
+        lb.innerHTML = ranked.map((s, idx) => {
+          const hex = getColorHex(s.member.color);
+          const isMe = s.member.id === state.activeUserId;
+          return `
+            <button onclick="setDashboardView('${sanitizeId(s.member.id)}')" class="p-2.5 rounded-xl bg-obsidian/80 hover:bg-surfaceHover border transition text-left space-y-1.5 ${isMe ? 'border-ivory/25' : 'border-ivory/8'}">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="flex items-center gap-1.5 min-w-0 font-semibold text-ivory/90">
+                  <span class="text-[10px] font-mono text-ivory/40 w-4">#${idx + 1}</span>
+                  <span class="w-2 h-2 rounded-full flex-shrink-0" style="background:${hex}"></span>
+                  <span class="truncate">${escapeHtml(s.member.name)}</span>
+                </span>
+                <span class="text-[11px] font-mono text-ivory/65 flex-shrink-0">${s.watched}/${total} (${s.pct}%)</span>
+              </div>
+              <div class="h-1.5 rounded-full bg-ivory/10 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${s.pct}%; background:${hex}"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+        lb.classList.remove('hidden');
+      } else {
+        const m = getMemberById(state.dashboardView) || members[0];
+        const hex = getColorHex(m.color);
+        const watchedTotal = catalog.filter(t => getEntry(m.id, t.id).watched).length;
+        const films = catalog.filter(isFilm);
+        const filmsWatched = films.filter(t => getEntry(m.id, t.id).watched).length;
+        const series = catalog.filter(isSeries);
+        const seriesWatched = series.filter(t => getEntry(m.id, t.id).watched).length;
+        const cross = catalog.filter(isCross);
+        const crossWatched = cross.filter(t => getEntry(m.id, t.id).watched).length;
+        const pct = total ? Math.round((watchedTotal / total) * 100) : 0;
+
+        document.getElementById('progress-ring-circle').style.strokeDashoffset = circumference - (pct / 100) * circumference;
+        document.getElementById('progress-ring-circle').style.stroke = hex;
+        document.getElementById('stat-overall-pct').textContent = `${pct}%`;
+        document.getElementById('stat-active-label').textContent = m.name;
+
+        document.getElementById('stat-label-1').textContent = 'Total Watched';
+        document.getElementById('stat-watched-total').textContent = watchedTotal;
+        document.getElementById('stat-catalog-total').textContent = total;
+
+        document.getElementById('stat-label-2').textContent = 'Films & Docs';
+        document.getElementById('stat-films-watched').textContent = filmsWatched;
+        document.getElementById('stat-films-total').textContent = films.length;
+
+        document.getElementById('stat-label-3').textContent = 'Series & TV';
+        document.getElementById('stat-series-watched').textContent = seriesWatched;
+        document.getElementById('stat-series-total').textContent = series.length;
+
+        document.getElementById('stat-label-4').textContent = 'Crossovers (2+)';
+        document.getElementById('stat-cross-watched').textContent = crossWatched;
+        document.getElementById('stat-cross-total').textContent = cross.length;
+
+        document.getElementById('group-leaderboard-panel').classList.add('hidden');
+      }
+
+      // Render dashboard switcher pills
+      const pillsBox = document.getElementById('dashboard-view-pills');
+      const groupSelected = state.dashboardView === 'group';
+      pillsBox.innerHTML = `
+        <button onclick="setDashboardView('group')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex-shrink-0 ${groupSelected ? 'bg-ivory text-obsidian' : 'bg-obsidian text-ivory/70 border border-ivory/10 hover:text-ivory'}">
+          ★ Group (${members.length})
+        </button>
+      ` + memberStats.map(s => {
+        const hex = getColorHex(s.member.color);
+        const active = state.dashboardView === s.member.id;
+        return `
+          <button onclick="setDashboardView('${sanitizeId(s.member.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition flex-shrink-0 flex items-center gap-1.5 border" style="${active ? `background:${hex}; color:#0b0d12; border-color:${hex}` : `background:#0b0d12; color:#f5f3eeb3; border-color:rgba(245,243,238,0.12)`}">
+            ${active ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${hex}"></span>`}
+            <span>${escapeHtml(s.member.name)}</span>
+            <span class="${active ? 'opacity-75' : 'opacity-50'}">(${s.watched})</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('group-member-count-label').textContent = `${members.length} ${members.length === 1 ? 'member' : 'members'}`;
+
+      // Header room/group display
+      const grpEl = document.getElementById('header-group-label');
+      const prefEl = document.getElementById('header-room-prefix');
+      if (state.groupName) {
+        grpEl.textContent = `${state.groupName} •`;
+        grpEl.classList.remove('hidden');
+        prefEl.textContent = 'Code:';
+      } else {
+        grpEl.classList.add('hidden');
+        prefEl.textContent = 'Room:';
+      }
       document.getElementById('header-room-code').textContent = roomCode || 'LOCAL';
+
+      syncTrackingAsDropdown();
+      syncStatusFilterOptions();
+      renderWhoAmIBanner();
     }
 
     // --- FILTER & SORT ---
     function getFilteredCatalog() {
       const { show, type, status, platform, search, sort } = state.filters;
       const q = search.toLowerCase().trim();
+      const members = getActiveMembers();
+      const myId = state.activeUserId;
 
       let list = state.catalog.filter(item => {
         if (show === 'oscars' && !item.shows.includes('oscars')) return false;
         if (show === 'cca' && !item.shows.includes('cca')) return false;
         if (show === 'emmys' && !item.shows.includes('emmys')) return false;
         if (show === 'crossovers' && item.shows.length < 2) return false;
-        if (show === 'favorites' && !getEntry('me', item.id).fav) return false;
+        if (show === 'favorites' && !getEntry(myId, item.id).fav) return false;
 
         if (type === 'Film' && item.type !== 'Film') return false;
         if (type === 'Series' && item.type !== 'Series') return false;
         if (type === 'TV Movie' && item.type !== 'TV Movie') return false;
         if (type === 'Doc & Animation' && !['Doc', 'Doc Hybrid', 'Animated Film'].includes(item.type)) return false;
 
-        if (status === 'unwatched' && getEntry('me', item.id).watched) return false;
-        if (status === 'watched' && !getEntry('me', item.id).watched) return false;
-        if (status === 'friend_watched' && !getEntry('friend', item.id).watched) return false;
+        if (status === 'unwatched' && getEntry(myId, item.id).watched) return false;
+        if (status === 'watched' && !getEntry(myId, item.id).watched) return false;
+        if (status === 'unwatched_all' && members.some(m => getEntry(m.id, item.id).watched)) return false;
+        if (status === 'watched_all' && !members.every(m => getEntry(m.id, item.id).watched)) return false;
+        if (status === 'any_friend' && !members.some(m => m.id !== myId && getEntry(m.id, item.id).watched)) return false;
+        if (status === 'watched_2plus' && members.filter(m => getEntry(m.id, item.id).watched).length < 2) return false;
         if (status === 'winners' && !item.emmyWinner) return false;
         if (status === 'shortlisted' && (!item.oscarShortlists || item.oscarShortlists.length === 0)) return false;
+        if (status.startsWith('member:')) {
+          const targetId = status.slice(7);
+          if (!getEntry(targetId, item.id).watched) return false;
+        }
 
         if (platform !== 'all' && !(item.platform || '').toLowerCase().includes(platform.toLowerCase())) return false;
 
@@ -1211,13 +1840,22 @@
       list.sort((a, b) => {
         if (sort === 'title') return a.title.localeCompare(b.title);
         if (sort === 'unwatched') {
-          const aw = getEntry('me', a.id).watched ? 1 : 0;
-          const bw = getEntry('me', b.id).watched ? 1 : 0;
+          const aw = getEntry(myId, a.id).watched ? 1 : 0;
+          const bw = getEntry(myId, b.id).watched ? 1 : 0;
           if (aw !== bw) return aw - bw;
           return (b.ccaNoms + b.shows.length * 3) - (a.ccaNoms + a.shows.length * 3);
         }
+        if (sort === 'most_watched') {
+          const ac = getWatchStatsForTitle(a.id).watchedCount;
+          const bc = getWatchStatsForTitle(b.id).watchedCount;
+          if (ac !== bc) return bc - ac;
+          return a.title.localeCompare(b.title);
+        }
+        if (sort === 'group_rating') {
+          return getWatchStatsForTitle(b.id).avgRating - getWatchStatsForTitle(a.id).avgRating;
+        }
         if (sort === 'rating') {
-          return (getEntry('me', b.id).rating || 0) - (getEntry('me', a.id).rating || 0);
+          return (getEntry(myId, b.id).rating || 0) - (getEntry(myId, a.id).rating || 0);
         }
         const scoreA = (a.emmyWinner ? 8 : 0) + (a.shows.length * 4) + a.ccaNoms + (a.oscarShortlists?.length || 0);
         const scoreB = (b.emmyWinner ? 8 : 0) + (b.shows.length * 4) + b.ccaNoms + (b.oscarShortlists?.length || 0);
@@ -1230,10 +1868,10 @@
     function renderCatalog() {
       const container = document.getElementById('catalog-container');
       const empty = document.getElementById('empty-state');
+      updateDashboard();
       const items = getFilteredCatalog();
 
       document.getElementById('results-count').textContent = `Showing ${items.length} of ${state.catalog.length} titles`;
-      updateDashboard();
 
       if (items.length === 0) {
         container.innerHTML = '';
@@ -1268,13 +1906,43 @@
       return html;
     }
 
+    function renderAvatarStack(stats, maxVisible = 4) {
+      if (stats.watchedCount === 0) {
+        return `<span class="text-[11px] text-ivory/40">0/${stats.totalMembers} seen</span>`;
+      }
+      const shown = stats.watchedMembers.slice(0, maxVisible);
+      const extra = stats.watchedCount - shown.length;
+      const dots = shown.map(m => {
+        const hex = getColorHex(m.color);
+        return `<span title="${escapeHtml(m.name)}" class="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold ring-2 ring-[#141821] -ml-1.5 first:ml-0" style="background:${hex}; color:#0b0d12">${escapeHtml(getInitials(m.name))}</span>`;
+      }).join('');
+      const more = extra > 0
+        ? `<span class="w-6 h-6 rounded-full flex items-center justify-center text-[9px] font-bold bg-surfaceHover text-ivory/80 ring-2 ring-[#141821] -ml-1.5">+${extra}</span>`
+        : '';
+      return `<span class="inline-flex items-center">${dots}${more}</span><span class="text-[11px] text-ivory/55 ml-1.5 font-mono">${stats.watchedCount}/${stats.totalMembers}</span>`;
+    }
+
     function renderCard(item) {
-      const me = getEntry('me', item.id);
-      const fr = getEntry('friend', item.id);
+      const myMember = getMemberById(state.activeUserId) || getActiveMembers()[0];
+      const myHex = getColorHex(myMember.color);
+      const me = getEntry(myMember.id, item.id);
+      const stats = getWatchStatsForTitle(item.id);
       const phRing = item.highlight ? 'ring-1 ring-gold/45 border-gold/40' : '';
       const safeId = escapeHtml(item.id);
-      const meName = escapeHtml(state.names.me);
-      const frName = escapeHtml(state.names.friend);
+
+      const btnStyle = me.watched
+        ? `background:${myHex}; color:#0b0d12; border-color:${myHex};`
+        : `background:#0b0d12; color:#f5f3eeb8; border-color:rgba(245,243,238,0.16);`;
+
+      const ratingLabel = me.rating > 0
+        ? `<span class="text-gold">★ ${me.rating}</span>`
+        : stats.avgRating > 0
+          ? `<span class="text-ivory/65">★ ${stats.avgRating.toFixed(1)}</span>`
+          : `<span>☆</span>`;
+
+      const noteTag = stats.notesCount > 0
+        ? `<span class="text-[10px] px-1 rounded bg-ivory/10 text-ivory/75">${stats.notesCount}</span>`
+        : '';
 
       return `
         <article class="card-surface rounded-2xl p-4 flex flex-col justify-between gap-3 ${phRing}">
@@ -1291,7 +1959,7 @@
                 </div>
                 ${item.meta ? `<p class="text-[11px] ${item.highlight ? 'text-gold font-medium' : 'text-ivory/45'} mt-0.5">${escapeHtml(item.meta)}</p>` : ''}
               </div>
-              <button onclick="toggleFav('${safeId}')" title="Favorite" class="p-1.5 rounded-lg hover:bg-white/5 text-sm transition ${me.fav ? 'text-crimson' : 'text-ivory/25 hover:text-ivory/60'}">
+              <button onclick="toggleFav('${safeId}')" title="Favorite for ${escapeHtml(myMember.name)}" class="p-1.5 rounded-lg hover:bg-white/5 text-sm transition ${me.fav ? 'text-crimson' : 'text-ivory/25 hover:text-ivory/60'}">
                 ${me.fav ? '♥' : '♡'}
               </button>
             </div>
@@ -1309,18 +1977,18 @@
           </div>
 
           <div class="pt-3 border-t border-ivory/8 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <button onclick="toggleWatch('me', '${safeId}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${me.watched ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-ivory/70 border-ivory/15 hover:border-gold/50'}">
-                <span>${me.watched ? '✓' : '○'}</span> ${meName}
-              </button>
-              <button onclick="toggleWatch('friend', '${safeId}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 ${fr.watched ? 'bg-teal text-obsidian border-teal' : 'bg-obsidian text-ivory/60 border-ivory/15 hover:border-teal/50'}">
-                <span>${fr.watched ? '✓' : '○'}</span> ${frName}
-              </button>
-            </div>
+            <button onclick="toggleWatch('${sanitizeId(myMember.id)}', '${safeId}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 hover:opacity-90 flex-shrink-0" style="${btnStyle}">
+              <span>${me.watched ? '✓' : '○'}</span>
+              <span>${me.watched ? 'Watched' : 'Mark'}</span>
+            </button>
 
-            <button onclick="openNoteModal('${safeId}')" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-obsidian hover:bg-surfaceHover border border-ivory/10 text-ivory/75 transition flex items-center gap-1">
-              ${me.rating > 0 ? `<span class="text-gold">★ ${me.rating}</span>` : '<span>☆</span>'}
-              <span>${me.note ? 'Note' : 'Rate'}</span>
+            <button onclick="openNoteModal('${safeId}')" title="See who watched & group notes" class="inline-flex items-center px-2 py-1 rounded-lg hover:bg-white/5 transition min-w-0">
+              ${renderAvatarStack(stats, 4)}
+            </button>
+
+            <button onclick="openNoteModal('${safeId}')" class="px-2 py-1.5 rounded-lg text-[11px] bg-obsidian hover:bg-surfaceHover border border-ivory/10 text-ivory/75 transition flex items-center gap-1 flex-shrink-0">
+              ${ratingLabel}
+              ${noteTag}
             </button>
           </div>
         </article>
@@ -1328,11 +1996,14 @@
     }
 
     function renderListRow(item) {
-      const me = getEntry('me', item.id);
-      const fr = getEntry('friend', item.id);
+      const myMember = getMemberById(state.activeUserId) || getActiveMembers()[0];
+      const myHex = getColorHex(myMember.color);
+      const me = getEntry(myMember.id, item.id);
+      const stats = getWatchStatsForTitle(item.id);
       const safeId = escapeHtml(item.id);
-      const meName = escapeHtml(state.names.me);
-      const frName = escapeHtml(state.names.friend);
+      const btnStyle = me.watched
+        ? `background:${myHex}; color:#0b0d12; border-color:${myHex};`
+        : `background:#0b0d12; color:#f5f3eeb3; border-color:rgba(245,243,238,0.15);`;
 
       return `
         <div class="card-surface rounded-xl px-4 py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
@@ -1346,14 +2017,14 @@
           </div>
 
           <div class="flex items-center gap-2 flex-shrink-0">
+            <button onclick="openNoteModal('${safeId}')" class="inline-flex items-center px-2 py-1 rounded-lg hover:bg-white/5 transition" title="Who watched & group notes">
+              ${renderAvatarStack(stats, 4)}
+            </button>
             <button onclick="openNoteModal('${safeId}')" class="px-2 py-1 rounded-lg text-[11px] bg-obsidian border border-ivory/10 text-ivory/70">
-              ${me.rating > 0 ? `★ ${me.rating}` : 'Rate'}
+              ${me.rating > 0 ? `<span class="text-gold">★ ${me.rating}</span>` : stats.avgRating > 0 ? `★ ${stats.avgRating.toFixed(1)}` : 'Rate'}
             </button>
-            <button onclick="toggleWatch('me', '${safeId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${me.watched ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-ivory/65 border-ivory/15'}">
-              ${me.watched ? '✓' : '○'} ${meName}
-            </button>
-            <button onclick="toggleWatch('friend', '${safeId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${fr.watched ? 'bg-teal text-obsidian border-teal' : 'bg-obsidian text-ivory/55 border-ivory/15'}">
-              ${fr.watched ? '✓' : '○'} ${frName}
+            <button onclick="toggleWatch('${sanitizeId(myMember.id)}', '${safeId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition hover:opacity-90" style="${btnStyle}">
+              ${me.watched ? '✓' : '○'} ${escapeHtml(myMember.name)}
             </button>
           </div>
         </div>
@@ -1361,17 +2032,22 @@
     }
 
     // --- INTERACTIONS ---
-    window.toggleWatch = (user, id) => {
-      const entry = ensureEntry(user, id);
+    window.toggleWatch = (userId, id) => {
+      const uid = sanitizeId(userId);
+      if (!getMemberById(uid)) return;
+      const entry = ensureEntry(uid, id);
       entry.watched = !entry.watched;
       entry.updatedAt = nextTimestamp(entry.updatedAt);
       saveLocalState();
       renderCatalog();
+      if (activeNoteId === id && !document.getElementById('note-modal').classList.contains('hidden')) {
+        renderNoteModalWatchers(id);
+      }
       schedulePush();
     };
 
     window.toggleFav = (id) => {
-      const entry = ensureEntry('me', id);
+      const entry = ensureEntry(state.activeUserId, id);
       entry.fav = !entry.fav;
       entry.updatedAt = nextTimestamp(entry.updatedAt);
       saveLocalState();
@@ -1379,17 +2055,8 @@
       schedulePush();
     };
 
-    window.setDashboardUser = (user) => {
-      state.dashboardUser = user;
-      const btnMe = document.getElementById('view-user-me');
-      const btnFr = document.getElementById('view-user-friend');
-      if (user === 'me') {
-        btnMe.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-gold text-obsidian';
-        btnFr.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-ivory/65 hover:text-ivory';
-      } else {
-        btnFr.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-teal text-obsidian';
-        btnMe.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-ivory/65 hover:text-ivory';
-      }
+    window.setDashboardView = (view) => {
+      state.dashboardView = view;
       updateDashboard();
     };
 
@@ -1397,11 +2064,8 @@
       state.filters[key] = val;
       if (key === 'show') {
         document.querySelectorAll('.show-tab').forEach(btn => {
-          if (btn.dataset.show === val) {
-            btn.classList.add('bg-ivory', 'text-obsidian');
-          } else {
-            btn.classList.remove('bg-ivory', 'text-obsidian');
-          }
+          if (btn.dataset.show === val) btn.classList.add('bg-ivory', 'text-obsidian');
+          else btn.classList.remove('bg-ivory', 'text-obsidian');
         });
       }
       renderCatalog();
@@ -1432,28 +2096,70 @@
     // --- MODALS ---
     window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
 
+    function renderNoteModalWatchers(titleId) {
+      const members = getActiveMembers();
+      document.getElementById('note-modal-watchers').innerHTML = members.map(m => {
+        const hex = getColorHex(m.color);
+        const w = getEntry(m.id, titleId).watched;
+        return `
+          <button type="button" onclick="toggleWatch('${sanitizeId(m.id)}', '${escapeHtml(titleId)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition flex items-center gap-1.5 hover:opacity-90" style="${w ? `background:${hex}; color:#0b0d12; border-color:${hex}` : `background:#0b0d12; color:#f5f3eeb3; border-color:rgba(245,243,238,0.16)`}">
+            <span>${w ? '✓' : '○'}</span>
+            <span>${escapeHtml(m.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderNoteModalGroupSection(titleId) {
+      const others = getActiveMembers().filter(m => m.id !== state.activeUserId);
+      const withFeedback = others.filter(m => {
+        const e = getEntry(m.id, titleId);
+        return (Number(e.rating) || 0) > 0 || (e.note || '').trim().length > 0;
+      });
+      const section = document.getElementById('group-notes-section');
+      const list = document.getElementById('group-notes-list');
+      if (withFeedback.length === 0) {
+        section.classList.add('hidden');
+        list.innerHTML = '';
+        return;
+      }
+      section.classList.remove('hidden');
+      list.innerHTML = withFeedback.map(m => {
+        const e = getEntry(m.id, titleId);
+        const hex = getColorHex(m.color);
+        return `
+          <div class="p-3 rounded-xl bg-obsidian/70 border" style="border-color:${hexAlpha(hex, '44')}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-semibold flex items-center gap-1.5" style="color:${hex}">
+                <span class="w-2 h-2 rounded-full" style="background:${hex}"></span>
+                ${escapeHtml(m.name)}
+              </span>
+              ${e.rating > 0 ? `<span class="text-[11px] text-gold font-semibold">${'★'.repeat(e.rating)}${'☆'.repeat(5 - e.rating)}</span>` : ''}
+            </div>
+            ${e.note ? `<p class="text-xs text-ivory/80 italic whitespace-pre-wrap">${escapeHtml(e.note)}</p>` : `<p class="text-[11px] text-ivory/40">Rated only (no note)</p>`}
+          </div>
+        `;
+      }).join('');
+    }
+
     window.openNoteModal = (id) => {
       const item = state.catalog.find(t => t.id === id);
       if (!item) return;
       activeNoteId = id;
-      const me = getEntry('me', id);
-      const fr = getEntry('friend', id);
+      const myMember = getMemberById(state.activeUserId) || getActiveMembers()[0];
+      const me = getEntry(myMember.id, id);
       modalRating = Number(me.rating) || 0;
 
       document.getElementById('note-modal-title').textContent = item.title;
-      document.getElementById('note-modal-sub').textContent = `${item.year} • ${item.type} • ${item.platform}`;
+      document.getElementById('note-modal-sub').textContent = `${item.year} • ${item.type} • ${item.platform}${item.meta ? ' • ' + item.meta : ''}`;
+      document.getElementById('note-modal-details').textContent = item.details || 'No additional award details yet.';
+      document.getElementById('note-modal-me-dot').style.background = getColorHex(myMember.color);
+      document.getElementById('note-modal-me-label').textContent = `${myMember.name}'s Rating & Note`;
       document.getElementById('note-modal-textarea').value = me.note || '';
 
+      renderNoteModalWatchers(id);
       renderStars(modalRating);
-
-      const fp = document.getElementById('friend-note-preview');
-      if (fr.note) {
-        fp.classList.remove('hidden');
-        document.getElementById('friend-note-author').textContent = state.names.friend;
-        document.getElementById('friend-note-text').textContent = fr.note;
-      } else {
-        fp.classList.add('hidden');
-      }
+      renderNoteModalGroupSection(id);
       document.getElementById('note-modal').classList.remove('hidden');
     };
 
@@ -1471,7 +2177,7 @@
 
     window.saveNoteModal = () => {
       if (!activeNoteId) return;
-      const entry = ensureEntry('me', activeNoteId);
+      const entry = ensureEntry(state.activeUserId, activeNoteId);
       entry.rating = modalRating;
       entry.note = document.getElementById('note-modal-textarea').value.trim();
       entry.updatedAt = nextTimestamp(entry.updatedAt);
@@ -1484,12 +2190,34 @@
 
     // Category Breakdown
     window.openCategoryModal = () => {
+      const myMember = getMemberById(state.activeUserId) || getActiveMembers()[0];
+      document.getElementById('category-modal-sub').textContent = `Checking off as ${myMember.name} • Browse directly by award category`;
       document.getElementById('category-modal').classList.remove('hidden');
-      renderCategoryBreakdown('oscars');
+      renderCategoryBreakdown(currentCategoryShow);
     };
 
     window.renderCategoryBreakdown = (show) => {
+      currentCategoryShow = show;
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        const key = btn.dataset.cat;
+        if (key === show) {
+          btn.className = key === 'oscars'
+            ? 'cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-obsidian'
+            : key === 'cca'
+              ? 'cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-crimson text-obsidian'
+              : 'cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal text-obsidian';
+        } else {
+          btn.className = key === 'oscars'
+            ? 'cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-gold border border-gold/30'
+            : key === 'cca'
+              ? 'cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-crimson border border-crimson/30'
+              : 'cat-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-teal border border-teal/30';
+        }
+      });
+
       const body = document.getElementById('category-breakdown-body');
+      const myMember = getMemberById(state.activeUserId) || getActiveMembers()[0];
+      const myHex = getColorHex(myMember.color);
       let groups = {};
 
       if (show === 'oscars') {
@@ -1518,12 +2246,16 @@
           </summary>
           <div class="p-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-ivory/5">
             ${list.map(t => {
-              const watched = getEntry('me', t.id).watched;
+              const watched = getEntry(myMember.id, t.id).watched;
+              const stats = getWatchStatsForTitle(t.id);
               const safeId = escapeHtml(t.id);
               return `
-                <button onclick="toggleWatch('me', '${safeId}'); renderCategoryBreakdown('${escapeHtml(show)}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition ${watched ? 'bg-gold/15 border border-gold/40 text-gold' : 'bg-surface border border-ivory/10 text-ivory/80 hover:border-ivory/25'}">
+                <button onclick="toggleWatch('${sanitizeId(myMember.id)}', '${safeId}'); renderCategoryBreakdown('${escapeHtml(show)}')" class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left text-xs transition border" style="${watched ? `background:${hexAlpha(myHex, '22')}; border-color:${hexAlpha(myHex, '66')}; color:${myHex}` : `background:#141821; border-color:rgba(245,243,238,0.1); color:#f5f3eecc`}">
                   <span class="truncate">${escapeHtml(t.title)}</span>
-                  <span class="flex-shrink-0 font-bold">${watched ? '✓' : '○'}</span>
+                  <span class="flex items-center gap-1.5 flex-shrink-0">
+                    <span class="text-[10px] font-mono opacity-60">${stats.watchedCount}/${stats.totalMembers}</span>
+                    <span class="font-bold">${watched ? '✓' : '○'}</span>
+                  </span>
                 </button>
               `;
             }).join('')}
@@ -1544,7 +2276,7 @@
       if (document.getElementById('custom-emmys').checked) shows.push('emmys');
 
       const newItem = {
-        id: 'custom_' + Date.now(),
+        id: 'custom_' + Date.now() + '_' + generateCode(4),
         isCustom: true,
         updatedAt: nextTimestamp(),
         title,
@@ -1567,51 +2299,250 @@
       showToast(`Added "${title}" to tracker!`, 'teal');
     };
 
-    // Share Modal
-    window.openShareModal = () => {
-      document.getElementById('input-name-me').value = state.names.me;
-      document.getElementById('input-name-friend').value = state.names.friend;
+    // --- SHARE / MEMBERS / GROUPS MODAL ---
+    window.openShareModal = (tab = 'room') => {
+      document.getElementById('input-group-name').value = state.groupName || '';
       document.getElementById('input-room-code').value = roomCode;
+      const urlPreview = document.getElementById('share-current-url-preview');
+      if (roomCode) {
+        const u = new URL(window.location.href);
+        u.searchParams.set('room', roomCode);
+        urlPreview.textContent = u.toString();
+        urlPreview.classList.remove('hidden');
+      } else {
+        urlPreview.classList.add('hidden');
+      }
+      selectedAddColor = nextUnusedColorKey(state.members);
+      renderColorPicker();
+      renderMembersTab();
+      renderSavedGroups();
+      document.getElementById('new-group-copy-me').checked = !roomCode && hasAnyData(buildSnapshot());
+      switchShareTab(tab);
       document.getElementById('share-modal').classList.remove('hidden');
     };
 
     window.switchShareTab = (tab) => {
-      ['room', 'export', 'vercel'].forEach(t => {
+      ['room', 'members', 'groups', 'host'].forEach(t => {
         document.getElementById(`share-panel-${t}`).classList.toggle('hidden', t !== tab);
         document.getElementById(`tab-share-${t}`).className = t === tab
-          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-gold text-obsidian'
-          : 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-obsidian text-ivory/70';
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-gold text-obsidian'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-obsidian text-ivory/70 hover:text-ivory';
       });
     };
 
-    window.saveNames = () => {
-      state.names.me = document.getElementById('input-name-me').value.trim() || 'Me';
-      state.names.friend = document.getElementById('input-name-friend').value.trim() || 'Friend';
-      state.namesUpdatedAt = nextTimestamp(state.namesUpdatedAt);
+    window.saveGroupName = () => {
+      const val = document.getElementById('input-group-name').value.trim().slice(0, 50);
+      state.groupName = val;
+      state.groupNameUpdatedAt = nextTimestamp(state.groupNameUpdatedAt);
+      if (roomCode) recordSavedGroup(roomCode, state.groupName);
       saveLocalState();
       renderCatalog();
+      renderSavedGroups();
+      schedulePush();
+      showToast(val ? `Group renamed to "${val}"` : 'Group name cleared', 'gold');
+    };
+
+    function renderColorPicker() {
+      const box = document.getElementById('add-member-color-picker');
+      box.innerHTML = `<span class="text-[10px] uppercase tracking-wider text-ivory/45 mr-1">Color:</span>` +
+        MEMBER_COLORS.map(c => `
+          <button type="button" onclick="selectNewMemberColor('${c.key}')" title="${c.label}" class="w-5 h-5 rounded-full transition ${selectedAddColor === c.key ? 'ring-2 ring-ivory scale-110' : 'opacity-70 hover:opacity-100'}" style="background:${c.hex}"></button>
+        `).join('');
+    }
+
+    window.selectNewMemberColor = (key) => {
+      selectedAddColor = key;
+      renderColorPicker();
+    };
+
+    function renderMembersTab() {
+      const members = getActiveMembers();
+      document.getElementById('members-modal-count').textContent = `${members.length} active`;
+      const container = document.getElementById('members-list-container');
+
+      container.innerHTML = members.map(m => {
+        const hex = getColorHex(m.color);
+        const safeId = sanitizeId(m.id);
+        const isMe = m.id === state.activeUserId;
+        const watchedCount = state.catalog.filter(t => getEntry(m.id, t.id).watched).length;
+        return `
+          <div class="p-2.5 rounded-xl bg-obsidian border border-ivory/10 flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <button type="button" onclick="cycleMemberColor('${safeId}')" title="Click to change color" class="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold flex-shrink-0 transition hover:scale-105" style="background:${hex}; color:#0b0d12">${escapeHtml(getInitials(m.name))}</button>
+            <input type="text" maxlength="28" value="${escapeHtml(m.name)}" onchange="renameMember('${safeId}', this.value)" class="flex-1 min-w-[110px] px-2.5 py-1.5 rounded-lg bg-surface border border-ivory/10 text-xs text-ivory focus:outline-none focus:border-gold" />
+            <span class="text-[10px] font-mono text-ivory/45 flex-shrink-0">${watchedCount} seen</span>
+            <button type="button" onclick="handleTrackingAsChange('${safeId}'); renderMembersTab();" class="px-2 py-1.5 rounded-lg text-[10px] font-semibold flex-shrink-0 border transition ${isMe ? 'bg-gold/20 text-gold border-gold/40' : 'bg-surface text-ivory/65 border-ivory/10 hover:text-ivory'}">${isMe ? 'You' : 'Use'}</button>
+            ${members.length > 1 ? `<button type="button" onclick="removeMember('${safeId}')" title="Remove member" class="px-2 py-1.5 rounded-lg text-[11px] bg-surface hover:bg-crimson/20 text-ivory/45 hover:text-crimson border border-ivory/10 flex-shrink-0 transition">✕</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleAddMemberSubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('add-member-name');
+      const name = input.value.trim().slice(0, 28);
+      if (!name) return;
+
+      const maxOrder = state.members.reduce((max, m) => Math.max(max, Number(m.order) || 0), -1);
+      const id = 'm_' + Date.now().toString(36) + '_' + generateCode(4).toLowerCase();
+      state.members.push({
+        id,
+        name,
+        color: selectedAddColor || nextUnusedColorKey(state.members),
+        order: maxOrder + 1,
+        updatedAt: nextTimestamp(),
+        removed: false
+      });
+
+      const switchTo = document.getElementById('add-member-set-active').checked;
+      if (switchTo) {
+        state.activeUserId = id;
+        saveActiveUserPreference(id);
+        localStorage.setItem(getWhoAmIDismissedKey(roomCode), '1');
+      }
+
+      input.value = '';
+      document.getElementById('add-member-set-active').checked = false;
+      selectedAddColor = nextUnusedColorKey(state.members);
+      renderColorPicker();
+      saveLocalState();
+      renderCatalog();
+      renderMembersTab();
+      schedulePush();
+      showToast(`Added ${name}!`, 'teal');
+    };
+
+    window.renameMember = (uid, newName) => {
+      const m = getMemberById(uid);
+      if (!m) return;
+      const clean = String(newName || '').trim().slice(0, 28) || m.name;
+      if (clean === m.name) return;
+      m.name = clean;
+      m.updatedAt = nextTimestamp(m.updatedAt);
+      saveLocalState();
+      renderCatalog();
+      renderMembersTab();
       schedulePush();
     };
 
-    window.createNewRoomCode = () => {
-      const code = generateCode(8);
-      document.getElementById('input-room-code').value = code;
-      joinRoomFromInput({ carryLocalIfEmpty: true });
+    window.cycleMemberColor = (uid) => {
+      const m = getMemberById(uid);
+      if (!m) return;
+      const curIdx = MEMBER_COLORS.findIndex(c => c.key === m.color);
+      m.color = MEMBER_COLORS[(curIdx + 1) % MEMBER_COLORS.length].key;
+      m.updatedAt = nextTimestamp(m.updatedAt);
+      saveLocalState();
+      renderCatalog();
+      renderMembersTab();
+      schedulePush();
     };
 
-    window.joinRoomFromInput = async (opts = {}) => {
-      const prevRoom = roomCode;
-      const prevSnap = buildSnapshot();
+    window.removeMember = (uid) => {
+      const active = getActiveMembers();
+      if (active.length <= 1) {
+        showToast('Keep at least 1 member in the group.', 'info');
+        return;
+      }
+      const m = state.members.find(x => x.id === uid);
+      if (!m) return;
+      m.removed = true;
+      m.updatedAt = nextTimestamp(m.updatedAt);
+      ensureValidActiveUser();
+      saveActiveUserPreference(state.activeUserId);
+      saveLocalState();
+      renderCatalog();
+      renderMembersTab();
+      schedulePush();
+      showToast(`Removed ${m.name}`, 'info');
+    };
+
+    // --- MULTI-GROUP MANAGEMENT ---
+    function renderSavedGroups() {
+      const list = loadSavedGroups();
+      document.getElementById('saved-groups-count').textContent = `${list.length} saved`;
+      const container = document.getElementById('saved-groups-list');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-obsidian/60 border border-ivory/10 text-center text-xs text-ivory/50">No saved group rooms yet. Create one above to get a shareable link!</div>`;
+        return;
+      }
+      container.innerHTML = list.map(g => {
+        const isCurrent = g.code === roomCode;
+        return `
+          <div class="p-3 rounded-xl bg-obsidian border flex items-center justify-between gap-2 ${isCurrent ? 'border-gold/50' : 'border-ivory/10'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-ivory truncate">${escapeHtml(g.groupName || 'Unnamed Group')}</span>
+                ${isCurrent ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-gold/20 text-gold font-semibold flex-shrink-0">OPEN</span>` : ''}
+              </div>
+              <p class="text-[10px] font-mono text-ivory/45 truncate mt-0.5">${escapeHtml(g.code)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              ${!isCurrent ? `<button type="button" onclick="joinRoomByCode('${escapeHtml(g.code)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-gold/20 hover:bg-gold/30 text-gold border border-gold/30 transition">Open</button>` : ''}
+              <button type="button" onclick="copyLinkForCode('${escapeHtml(g.code)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-surface hover:bg-surfaceHover text-ivory/80 border border-ivory/10 transition">Copy Link</button>
+              <button type="button" onclick="forgetSavedGroup('${escapeHtml(g.code)}')" title="Hide from this device" class="px-2 py-1.5 rounded-lg text-[11px] bg-surface hover:bg-crimson/20 text-ivory/40 hover:text-crimson border border-ivory/10 transition">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleCreateNewGroup = async (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('new-group-name');
+      const groupName = nameInput.value.trim().slice(0, 50);
+      if (!groupName) return;
+
+      const copyOnlyMe = document.getElementById('new-group-copy-me').checked;
+      const myMember = getMemberById(state.activeUserId) || getActiveMembers()[0];
+      const myProgressCopy = copyOnlyMe ? compactProgress({ me: state.progress[myMember.id] || {} }) : {};
+      const myName = copyOnlyMe ? myMember.name : 'Me';
+      const myColor = copyOnlyMe ? myMember.color : 'gold';
+
+      const newCode = generateGroupCode(groupName);
+      nameInput.value = '';
+
+      await switchToRoom(newCode, {
+        seedSnapshot: {
+          version: 2,
+          groupName,
+          groupNameUpdatedAt: nextTimestamp(),
+          members: [
+            { id: 'me', name: myName, color: myColor, order: 0, updatedAt: nextTimestamp(), removed: false },
+            { id: 'friend', name: 'Friend', color: myColor === 'teal' ? 'crimson' : 'teal', order: 1, updatedAt: 0, removed: false }
+          ],
+          progress: myProgressCopy,
+          customTitles: copyOnlyMe ? state.catalog.filter(t => t.isCustom) : []
+        },
+        forceSeedIfEmpty: true,
+        setMeActive: true
+      });
+      switchShareTab('room');
+      showToast(`Created "${groupName}" — copy the link to share!`, 'gold');
+    };
+
+    window.joinRoomFromInput = async () => {
       const val = sanitizeRoomCode(document.getElementById('input-room-code').value);
       document.getElementById('input-room-code').value = val;
-
-      const shouldCarryLocal = prevRoom === '' && hasAnyData(prevSnap) && (opts.carryLocalIfEmpty !== false);
-
-      if (val === prevRoom) {
+      if (val === roomCode) {
         if (roomCode) await manualSync();
         else showToast('Currently in local mode', 'info');
         return;
       }
+      await switchToRoom(val, { carryLocalIfEmpty: true });
+    };
+
+    window.joinRoomByCode = async (code) => {
+      const clean = sanitizeRoomCode(code);
+      if (!clean || clean === roomCode) return;
+      document.getElementById('input-room-code').value = clean;
+      await switchToRoom(clean, { carryLocalIfEmpty: false });
+      closeModal('share-modal');
+    };
+
+    async function switchToRoom(targetCode, opts = {}) {
+      const prevRoom = roomCode;
+      const prevSnap = buildSnapshot();
+      const shouldCarryLocal = prevRoom === '' && hasAnyData(prevSnap) && opts.carryLocalIfEmpty;
 
       saveLocalState();
       roomEpoch += 1;
@@ -1620,7 +2551,7 @@
       inFlightPush = false;
       pushQueued = false;
 
-      roomCode = val;
+      roomCode = sanitizeRoomCode(targetCode);
       if (roomCode) localStorage.setItem('awards_room_code', roomCode);
       else localStorage.removeItem('awards_room_code');
 
@@ -1630,54 +2561,124 @@
       window.history.replaceState({}, '', url);
 
       resetStateToEmpty();
-      const hadTargetLocalCache = loadLocalState();
+      const hadTargetCache = loadLocalState();
+      if (opts.setMeActive) {
+        state.activeUserId = 'me';
+        saveActiveUserPreference('me');
+        localStorage.setItem(getWhoAmIDismissedKey(roomCode), '1');
+      } else {
+        loadActiveUserPreference(hadTargetCache);
+      }
       renderCatalog();
+
+      // Update share modal URL preview
+      const urlPreview = document.getElementById('share-current-url-preview');
+      if (roomCode) {
+        urlPreview.textContent = url.toString();
+        urlPreview.classList.remove('hidden');
+      } else {
+        urlPreview.classList.add('hidden');
+      }
 
       if (!roomCode) {
         stopPolling();
         setSyncStatus('local', 'Saved locally');
+        renderSavedGroups();
+        renderMembersTab();
         showToast('Switched to local mode', 'gold');
         return;
       }
 
+      recordSavedGroup(roomCode, opts.seedSnapshot?.groupName || state.groupName);
+      renderSavedGroups();
+      renderMembersTab();
       startPolling();
-      showToast(`Joining room ${roomCode}…`, 'gold');
 
+      if (opts.forceSeedIfEmpty && opts.seedSnapshot) {
+        applySnapshot(opts.seedSnapshot);
+        saveLocalState();
+        renderCatalog();
+        renderMembersTab();
+        renderSavedGroups();
+        hasUnsavedChanges = true;
+        await pushRoomNow();
+        document.getElementById('input-group-name').value = state.groupName;
+        document.getElementById('input-room-code').value = roomCode;
+        return;
+      }
+
+      showToast(`Joining room ${roomCode}…`, 'gold');
       const result = await pullRoom(roomCode, { showSyncing: true });
       if (result.stale) return;
 
-      if (result.ok && result.data === null && !hadTargetLocalCache && shouldCarryLocal) {
+      if (result.ok && result.data === null && !hadTargetCache && shouldCarryLocal) {
         applySnapshot(prevSnap);
         saveLocalState();
         renderCatalog();
         hasUnsavedChanges = true;
         await pushRoomNow();
         showToast(`Created room ${roomCode} with your progress!`, 'gold');
-      } else if (!result.ok && !hadTargetLocalCache && shouldCarryLocal) {
+      } else if (!result.ok && !hadTargetCache && shouldCarryLocal) {
         applySnapshot(prevSnap);
         saveLocalState();
         renderCatalog();
         hasUnsavedChanges = true;
         showToast('Saved locally — will sync when server responds', 'info');
       } else if (result.ok) {
-        showToast(`Synced room ${roomCode}`, 'teal');
+        document.getElementById('input-group-name').value = state.groupName;
+        renderMembersTab();
+        renderSavedGroups();
+        showToast(`Synced ${state.groupName || roomCode}`, 'teal');
       }
+    }
+
+    window.forgetSavedGroup = (code) => {
+      const clean = sanitizeRoomCode(code);
+      const list = loadSavedGroups().filter(g => g.code !== clean);
+      saveSavedGroups(list);
+      renderSavedGroups();
+      showToast('Removed from saved shortcuts', 'info');
+    };
+
+    window.copyLinkForCode = (code) => {
+      const u = new URL(window.location.href);
+      u.searchParams.set('room', sanitizeRoomCode(code));
+      copyText(u.toString(), 'Group room link copied!', 'gold');
     };
 
     window.copyShareLink = () => {
       if (!roomCode) {
-        showToast('Generate or join a room code first to sync!', 'gold');
+        switchShareTab('groups');
+        showToast('Create or join a group room first!', 'gold');
         return;
       }
-      const url = new URL(window.location.href);
-      url.searchParams.set('room', roomCode);
-      copyText(url.toString(), 'Shareable room link copied!', 'gold');
+      copyLinkForCode(roomCode);
+    };
+
+    window.copyInviteMessage = () => {
+      if (!roomCode) {
+        switchShareTab('groups');
+        showToast('Create or join a group room first!', 'gold');
+        return;
+      }
+      const u = new URL(window.location.href);
+      u.searchParams.set('room', roomCode);
+      const label = state.groupName ? `"${state.groupName}"` : 'our group';
+      const msg = `🎬 Join ${label} on Awards Tracker 2026–2027!\nOpen the link, tap your name (or add yourself), and check off what you've watched:\n${u.toString()}`;
+      copyText(msg, 'Group chat invite copied!', 'teal');
     };
 
     window.copyShareableTextList = () => {
-      const meWatched = state.catalog.filter(t => getEntry('me', t.id).watched).map(t => `✅ ${t.title}`);
-      const txt = `🎬 Awards Tracker 2026–2027 (${state.names.me}: ${meWatched.length}/${state.catalog.length} watched)\n` + meWatched.join('\n');
-      copyText(txt, 'Text summary copied to clipboard!', 'teal');
+      const members = getActiveMembers();
+      const myMember = getMemberById(state.activeUserId) || members[0];
+      const ranked = members
+        .map(m => ({ name: m.name, count: state.catalog.filter(t => getEntry(m.id, t.id).watched).length }))
+        .sort((a, b) => b.count - a.count);
+      const title = state.groupName ? `🎬 ${state.groupName} — Awards Tracker 2026–2027` : '🎬 Awards Tracker 2026–2027';
+      const board = ranked.map((r, i) => `${i + 1}. ${r.name}: ${r.count}/${state.catalog.length}`).join('\n');
+      const meWatched = state.catalog.filter(t => getEntry(myMember.id, t.id).watched).map(t => `✅ ${t.title}`).join('\n');
+      const txt = `${title}\n\n${board}${meWatched ? `\n\n${myMember.name}'s Watched:\n${meWatched}` : ''}`;
+      copyText(txt, 'Summary copied to clipboard!', 'teal');
     };
 
     window.exportJSON = () => {
@@ -1695,56 +2696,26 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const data = JSON.parse(e.target.result);
+          const parsed = JSON.parse(e.target.result);
+          const imported = normalizeSnapshot(parsed);
           const ts = Date.now();
-
-          if (data.progress && typeof data.progress === 'object') {
-            ['me', 'friend'].forEach(u => {
-              const src = data.progress[u] || {};
-              Object.keys(src).forEach(id => {
-                const entry = src[id];
-                if (entry && hasEntryActivity(entry)) {
-                  state.progress[u][id] = {
-                    watched: !!entry.watched,
-                    rating: Number(entry.rating) || 0,
-                    note: typeof entry.note === 'string' ? entry.note : '',
-                    fav: !!entry.fav,
-                    updatedAt: nextTimestamp(Math.max(ts, Number(entry.updatedAt) || 0))
-                  };
-                }
-              });
+          imported.members.forEach(m => { m.updatedAt = nextTimestamp(Math.max(ts, m.updatedAt || 0)); });
+          Object.keys(imported.progress).forEach(uid => {
+            Object.keys(imported.progress[uid]).forEach(tid => {
+              imported.progress[uid][tid].updatedAt = nextTimestamp(Math.max(ts, imported.progress[uid][tid].updatedAt || 0));
             });
-          }
+          });
+          if (imported.groupName) imported.groupNameUpdatedAt = nextTimestamp(Math.max(ts, imported.groupNameUpdatedAt || 0));
+          imported.customTitles.forEach(ct => { ct.updatedAt = nextTimestamp(Math.max(ts, ct.updatedAt || 0)); });
 
-          if (data.names) {
-            state.names = {
-              me: (data.names.me || 'Me').trim() || 'Me',
-              friend: (data.names.friend || 'Friend').trim() || 'Friend'
-            };
-            state.namesUpdatedAt = nextTimestamp(Math.max(ts, Number(data.namesUpdatedAt) || 0));
-          }
-
-          if (Array.isArray(data.customTitles)) {
-            const baseIds = new Set(INITIAL_CATALOG.map(t => t.id));
-            const existingMap = new Map(state.catalog.filter(t => t.isCustom).map(t => [t.id, t]));
-            data.customTitles.forEach(item => {
-              if (item && item.id && !baseIds.has(item.id)) {
-                existingMap.set(item.id, {
-                  ...item,
-                  isCustom: true,
-                  updatedAt: nextTimestamp(Math.max(ts, Number(item.updatedAt) || 0))
-                });
-              }
-            });
-            state.catalog = [...Array.from(existingMap.values()), ...INITIAL_CATALOG];
-          }
-
+          const merged = mergeSnapshots(buildSnapshot(), imported);
+          applySnapshot(merged);
           saveLocalState();
           renderCatalog();
-          if (roomCode) {
-            schedulePush(100);
-          }
-          showToast('Backup imported successfully!', 'teal');
+          renderMembersTab();
+          renderSavedGroups();
+          if (roomCode) schedulePush(100);
+          showToast('Backup imported & merged!', 'teal');
         } catch {
           showToast('Invalid JSON backup file.', 'info');
         } finally {
@@ -1755,7 +2726,9 @@
     };
 
     // --- INIT ---
-    loadLocalState();
+    const hadLocal = loadLocalState();
+    loadActiveUserPreference(hadLocal);
+    if (roomCode) recordSavedGroup(roomCode, state.groupName);
     renderCatalog();
     if (roomCode) {
       startPolling();
